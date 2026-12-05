@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Brainrush: party quiz battles with friends. Create a room, share the code, race the clock.">
+<title>Brainrush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: single column landing page; the game swaps in as a centered play shell */
+  :root {
+    color-scheme: dark;
+    --radius: 1rem;
+    --background: oklch(0.16 0.045 285);
+    --foreground: oklch(0.97 0.01 285);
+    --card: oklch(0.215 0.055 285);
+    --popover: oklch(0.23 0.055 285);
+    --primary: oklch(0.89 0.18 98);
+    --primary-foreground: oklch(0.2 0.05 285);
+    --secondary: oklch(0.28 0.06 285);
+    --muted: oklch(0.26 0.05 285);
+    --muted-foreground: oklch(0.72 0.04 285);
+    --accent: oklch(0.7 0.2 22);
+    --border: oklch(1 0 0 / 11%);
+    --input: oklch(1 0 0 / 14%);
+    --chart-1: oklch(0.72 0.19 22);
+    --chart-2: oklch(0.8 0.13 210);
+    --chart-3: oklch(0.89 0.18 98);
+    --chart-4: oklch(0.74 0.17 305);
+    --chart-5: oklch(0.82 0.18 150);
+    --good: oklch(0.82 0.18 150);
+    --font: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid var(--border); }
+  html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--font);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 1px 1px, oklch(1 0 0 / 5%) 1px, transparent 0),
+      radial-gradient(ellipse 60% 50% at 15% 10%, oklch(0.3 0.09 300 / 55%), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 90% 45%, oklch(0.3 0.09 15 / 35%), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.3 0.08 240 / 35%), transparent 70%);
+    background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .container {
+    max-width: 87.5rem; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 768px) { .container { padding-left: max(2rem, env(safe-area-inset-left, 0px)); padding-right: max(2rem, env(safe-area-inset-right, 0px)); } }
+  @media (min-width: 1280px) { .container { max-width: none; padding-left: 16.25rem; padding-right: 16.25rem; } }
+
+  /* Nav */
+  header { padding-block: 1.25rem; }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .logo { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; }
+  .logo-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); display: grid; place-items: center; box-shadow: 0 4px 0 oklch(0.65 0.15 80); }
+  .logo-mark svg { width: 24px; height: 24px; }
+  .nav-links { display: none; align-items: center; gap: .25rem; font-weight: 600; font-size: .95rem; }
+  .nav-links a { padding: .4rem .9rem; border-radius: 999px; color: oklch(0.85 0.03 285); transition: background .15s, color .15s; }
+  .nav-links a:hover { color: var(--foreground); background: var(--secondary); }
+  .nav-links a.active { background: var(--secondary); color: var(--foreground); }
+  @media (min-width: 768px) { .nav-links { display: flex; } }
+
+  /* Hero */
+  .hero { display: grid; gap: 4rem; align-items: center; padding-block: 3rem 6rem; }
+  @media (min-width: 1024px) { .hero { grid-template-columns: 1.1fr 1fr; padding-top: 5rem; } }
+  h1 { font-size: clamp(3rem, 7.5vw, 5.4rem); font-weight: 800; line-height: .98; letter-spacing: -0.055em; text-wrap: balance; }
+  h1 .hl { color: var(--primary); position: relative; display: inline-block; }
+  h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: .12em; background: var(--accent); border-radius: 999px; transform: rotate(-.6deg); z-index: -1; }
+  .lead { margin-top: 2.25rem; max-width: 38rem; font-size: 1.4rem; line-height: 1.6; color: var(--muted-foreground); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2.5rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .75rem; padding: 1.05rem 2.2rem;
+    border-radius: var(--radius); font-weight: 800; font-size: 1.4rem; letter-spacing: -0.01em;
+    transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .btn svg { width: 22px; height: 22px; flex: none; }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 0 oklch(0.62 0.14 75); }
+  .btn-secondary { background: var(--secondary); box-shadow: 0 6px 0 oklch(0.2 0.05 285); }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 oklch(0.2 0.05 285); }
+  .btn:disabled { opacity: .45; }
+  .btn-sm { font-size: 1.05rem; padding: .7rem 1.3rem; }
+
+  /* Hero quiz card */
+  .quiz-wrap { position: relative; max-width: 30rem; width: 100%; margin: 0 auto; }
+  .quiz { background: var(--card); border: 3px solid oklch(1 0 0 / 9%); border-radius: 2.2rem; padding: 2rem 1.5rem 2.25rem; transform: rotate(3deg); box-shadow: 0 30px 60px -20px oklch(0 0 0 / 60%); }
+  .quiz-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: .95rem; color: var(--muted-foreground); }
+  .timer { background: var(--accent); color: white; font-weight: 700; padding: .1rem .55rem; border-radius: .5rem; margin-top: 1rem; }
+  .question { text-align: center; font-size: 1.85rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; margin: 1.25rem 0 2rem; text-wrap: balance; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .answer { padding: 1.6rem .5rem; border-radius: 1rem; font-weight: 800; font-size: 1.3rem; color: var(--primary-foreground); text-align: center; transition: transform .12s, opacity .2s; }
+  .answer:hover { transform: translateY(-3px); }
+  .a1 { background: var(--chart-1); box-shadow: 0 6px 0 oklch(0.52 0.17 22); }
+  .a2 { background: var(--chart-2); box-shadow: 0 6px 0 oklch(0.58 0.11 210); }
+  .a3 { background: var(--chart-3); box-shadow: 0 6px 0 oklch(0.65 0.14 80); }
+  .a4 { background: var(--chart-4); box-shadow: 0 6px 0 oklch(0.52 0.15 305); }
+  .points { position: absolute; top: -1.4rem; right: -1.25rem; transform: rotate(5deg); background: var(--chart-5); color: var(--primary-foreground); font-weight: 800; font-size: 1.3rem; padding: .55rem 1.2rem; border-radius: 1rem; box-shadow: 0 6px 0 oklch(0.58 0.15 150); }
+  .players { position: absolute; bottom: -2rem; left: -2.5rem; display: flex; align-items: center; gap: .75rem; background: var(--popover); border: 1px solid var(--border); border-radius: 1rem; padding: .6rem 1rem .6rem .75rem; font-weight: 700; font-size: 1.05rem; box-shadow: 0 20px 40px -15px oklch(0 0 0 / 60%); }
+  .avatars { display: flex; }
+  .avatars span { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--primary-foreground); border: 3px solid var(--popover); margin-left: -12px; }
+  .avatars span:first-child { margin-left: 0; }
+  @media (max-width: 640px) { .points { right: 0; } .players { left: 0; } }
+
+  /* Sections */
+  section { padding-block: 5rem; }
+  .eyebrow { font-family: var(--mono); font-weight: 700; font-size: .95rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+  h2 { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.15; margin-top: .25rem; text-wrap: balance; }
+  .steps { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .step { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem; padding: 2rem 1.9rem 2.1rem; }
+  .step-icon { width: 60px; height: 60px; border-radius: .9rem; display: grid; place-items: center; background: oklch(0.3 0.05 70); color: var(--primary); }
+  .step-icon svg { width: 28px; height: 28px; }
+  .step-num { position: absolute; top: 1.4rem; right: 1.9rem; font-family: var(--mono); font-weight: 700; font-size: 3.6rem; line-height: 1; color: oklch(1 0 0 / 6%); }
+  .step h3 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1.75rem; }
+  .step p { color: var(--muted-foreground); font-size: 1.2rem; line-height: 1.6; margin-top: .5rem; }
+
+  .games { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (min-width: 640px) { .games { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .games { grid-template-columns: repeat(4, 1fr); } }
+  .game { position: relative; border: 1px solid var(--border); border-radius: 1.5rem; padding: 1.9rem 1.9rem 2rem; background: oklch(0.19 0.05 285 / 70%); text-align: left; }
+  .game.soon { opacity: .6; }
+  .game.live { border: 2px solid var(--primary); background: oklch(0.21 0.04 60 / 45%); cursor: pointer; transition: transform .15s; }
+  .game.live:hover { transform: translateY(-3px); }
+  .game-icon svg { width: 40px; height: 40px; }
+  .game.live .game-icon { color: var(--primary); }
+  .badge { position: absolute; top: 1.75rem; right: 1.9rem; padding: .15rem .65rem; border-radius: 999px; font-weight: 700; font-size: .95rem; background: var(--muted); color: var(--muted-foreground); }
+  .game.live .badge { background: var(--primary); color: var(--primary-foreground); }
+  .game h3 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1.5rem; }
+  .game p { color: var(--muted-foreground); font-size: 1.1rem; line-height: 1.5; margin-top: .35rem; }
+  .game .meta { display: flex; align-items: center; gap: .45rem; font-family: var(--mono); font-size: 1rem; color: var(--muted-foreground); margin-top: 1.25rem; }
+  .game .meta svg { width: 18px; height: 18px; }
+
+  .cta { background: var(--primary); color: var(--primary-foreground); border-radius: 2.5rem; text-align: center; padding: 4.5rem 1.5rem; }
+  .cta h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); letter-spacing: -0.05em; }
+  .cta p { font-size: 1.3rem; margin-top: 1.25rem; }
+  .cta .btn { background: var(--primary-foreground); color: var(--primary); margin-top: 2.25rem; box-shadow: none; padding: 1.1rem 2.25rem; }
+
+  footer { text-align: center; font-family: var(--mono); font-size: 1rem; color: oklch(0.85 0.03 285); padding-block: 2.5rem 5rem; }
+
+  /* ---------- Game ---------- */
+  .play { max-width: 46rem; margin: 0 auto; padding-block: 1.5rem 4rem; }
+  .play-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; font-family: var(--mono); color: var(--muted-foreground); font-size: .95rem; }
+  .link-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; background: var(--secondary); color: var(--foreground); font-family: var(--font); font-weight: 700; font-size: .95rem; }
+  .link-btn svg { width: 16px; height: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 2rem; padding: clamp(1.5rem, 4vw, 2.5rem); box-shadow: 0 30px 60px -25px oklch(0 0 0 / 60%); }
+  .panel h2 { margin-top: .35rem; }
+  .sub { color: var(--muted-foreground); font-size: 1.15rem; margin-top: .5rem; }
+  .form { display: grid; gap: 1.4rem; margin-top: 2rem; }
+  .field label { display: block; font-weight: 700; margin-bottom: .5rem; }
+  .field input {
+    width: 100%; font: inherit; font-size: 1.3rem; font-weight: 700; color: var(--foreground);
+    background: var(--background); border: 2px solid var(--input); border-radius: .9rem; padding: .85rem 1rem;
+  }
+  .field input:focus { outline: none; border-color: var(--primary); }
+  .field input.code { font-family: var(--mono); letter-spacing: .35em; text-align: center; font-size: 1.8rem; }
+  .err { color: var(--accent); font-weight: 600; margin-top: .45rem; min-height: 1.5em; font-size: .95rem; }
+  .chips { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .chip { padding: .6rem 1.2rem; border-radius: 999px; background: var(--secondary); font-weight: 700; border: 2px solid transparent; }
+  .chip[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); }
+
+  .room-code { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.75rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: var(--background); border: 2px dashed oklch(0.89 0.18 98 / 45%); }
+  .room-code .label { font-family: var(--mono); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }
+  .room-code .digits { font-family: var(--mono); font-weight: 700; font-size: clamp(2rem, 7vw, 2.8rem); letter-spacing: .12em; color: var(--primary); }
+  .lobby-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2rem; font-weight: 700; }
+  .lobby-head span { font-family: var(--mono); color: var(--muted-foreground); font-weight: 400; }
+  .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; margin-top: 1rem; }
+  .seat { display: flex; align-items: center; gap: .65rem; padding: .65rem .8rem; border-radius: 1rem; background: var(--secondary); font-weight: 700; min-width: 0; animation: pop .35s ease-out; }
+  .seat.empty { background: transparent; border: 2px dashed var(--border); color: var(--muted-foreground); font-weight: 500; animation: none; }
+  .seat .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat small { display: block; font-family: var(--mono); font-size: .7rem; color: var(--muted-foreground); font-weight: 400; }
+  .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--primary-foreground); flex: none; }
+  .lobby-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+  .waiting { color: var(--muted-foreground); display: flex; align-items: center; gap: .6rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); animation: pulse 1.2s infinite; }
+
+  .countdown { display: grid; place-items: center; min-height: 22rem; text-align: center; }
+  .countdown .n { font-size: clamp(7rem, 25vw, 11rem); font-weight: 800; line-height: 1; color: var(--primary); animation: zoom .9s ease-out; }
+
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--mono); color: var(--muted-foreground); }
+  .q-clock { font-family: var(--mono); font-weight: 700; font-size: 1.3rem; background: var(--accent); color: white; padding: .15rem .7rem; border-radius: .6rem; font-variant-numeric: tabular-nums; }
+  .q-clock.calm { background: var(--secondary); color: var(--foreground); }
+  .track { height: 8px; border-radius: 999px; background: var(--secondary); margin-top: 1rem; overflow: hidden; }
+  .track i { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+  .q-cat { text-align: center; margin-top: 2rem; font-family: var(--mono); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .q-text { text-align: center; font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin: .5rem auto 2rem; max-width: 30ch; text-wrap: balance; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 480px) { .opts { grid-template-columns: 1fr; } }
+  .opt { display: flex; align-items: center; gap: .8rem; padding: 1.4rem 1.1rem; border-radius: 1rem; font-weight: 800; font-size: 1.25rem; color: var(--primary-foreground); text-align: left; transition: transform .12s, opacity .25s, outline-color .2s; outline: 4px solid transparent; outline-offset: 3px; min-width: 0; }
+  .opt:hover:not(:disabled) { transform: translateY(-3px); }
+  .opt .shape { font-size: 1rem; opacity: .7; flex: none; }
+  .opt.dim { opacity: .3; }
+  .opt.picked { outline-color: var(--foreground); }
+  .opt.right { outline-color: var(--good); opacity: 1; }
+  .opt .tag { margin-left: auto; font-size: .8rem; font-family: var(--mono); background: oklch(0 0 0 / 22%); color: white; padding: .15rem .5rem; border-radius: .4rem; }
+  .q-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; min-height: 3rem; }
+  .who { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .who .av { width: 34px; height: 34px; font-size: .85rem; opacity: .3; transition: opacity .2s, transform .2s; }
+  .who .av.in { opacity: 1; transform: scale(1.08); }
+  .result { font-weight: 800; font-size: 1.3rem; padding: .45rem 1rem; border-radius: .8rem; animation: pop .3s ease-out; }
+  .result.win { background: var(--good); color: var(--primary-foreground); }
+  .result.miss { background: var(--secondary); }
+
+  .board { display: grid; gap: .6rem; margin-top: 1.75rem; }
+  .row { display: grid; grid-template-columns: 2rem auto 1fr auto; align-items: center; gap: .85rem; padding: .7rem 1rem; border-radius: 1rem; background: var(--secondary); animation: pop .35s ease-out both; }
+  .row.me { background: oklch(0.32 0.07 90 / 55%); outline: 2px solid oklch(0.89 0.18 98 / 60%); }
+  .row .rank { font-family: var(--mono); font-weight: 700; color: var(--muted-foreground); text-align: center; }
+  .row .nm { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .bar { height: 6px; border-radius: 999px; background: oklch(1 0 0 / 8%); margin-top: .35rem; overflow: hidden; }
+  .row .bar i { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width .8s ease-out; }
+  .row .pts { text-align: right; font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .row .pts small { display: block; color: var(--good); font-size: .8rem; }
+  .row .pts small.zero { color: var(--muted-foreground); }
+  .answer-note { margin-top: 1.25rem; color: var(--muted-foreground); }
+  .answer-note b { color: var(--good); }
+
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: .75rem; margin-top: 2.5rem; }
+  .step-p { display: grid; justify-items: center; gap: .5rem; text-align: center; min-width: 0; }
+  .step-p .av { width: 56px; height: 56px; font-size: 1.3rem; }
+  .step-p .nm { font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step-p .pts { font-family: var(--mono); color: var(--muted-foreground); font-size: .9rem; }
+  .block { width: 100%; border-radius: 1rem 1rem .4rem .4rem; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 1.8rem; color: var(--primary-foreground); }
+  .p1 .block { height: 9rem; background: var(--primary); }
+  .p2 .block { height: 6.5rem; background: var(--chart-2); }
+  .p3 .block { height: 4.5rem; background: var(--chart-1); }
+  .crown { font-size: 1.6rem; color: var(--primary); line-height: 1; }
+  .end-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2.5rem; }
+
+  .topic-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+  .topic-head label { margin-bottom: 0; }
+  .topic-note { color: var(--muted-foreground); font-size: .95rem; margin-top: .6rem; }
+  .topics-line { margin-top: 1.25rem; color: var(--muted-foreground); }
+  .topics-line b { color: var(--foreground); }
+  .chip[aria-pressed="false"] { color: var(--muted-foreground); }
+  .copy-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .seat .x { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 1.1rem; color: var(--muted-foreground); background: oklch(1 0 0 / 6%); }
+  .seat .x:hover { color: var(--foreground); background: oklch(1 0 0 / 14%); }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: .5rem; vertical-align: middle; animation: pulse 1.2s infinite; }
+  .row.gone { opacity: .5; }
+
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes zoom { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+</style>
+
+</head>
+<body>
+
+<header class="container">
+  <nav class="nav">
+    <a href="#" class="logo" data-go="home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="oklch(0.2 0.05 285)"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      Brainrush
+    </a>
+    <div class="nav-links">
+      <a href="#" data-go="home" class="active" id="navHome">Home</a>
+      <a href="#" data-go="create" id="navCreate">Create</a>
+      <a href="#" data-go="join" id="navJoin">Join</a>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ HOME ============ -->
+<main class="container" id="home">
+  <div class="hero">
+    <div>
+      <h1>Grab your<br>friends.<br><span class="hl">Race the clock.</span></h1>
+      <p class="lead">A quiz battle for 2 to 8 players. One person makes a room, everyone joins with a code, and the fastest right answer wins the round.</p>
+      <div class="actions">
+        <button class="btn btn-primary" data-go="create">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Create Room
+        </button>
+        <button class="btn btn-secondary" data-go="join">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+          Join with code
+        </button>
+      </div>
+    </div>
+
+    <div class="quiz-wrap">
+      <div class="points">+940 pts</div>
+      <div class="quiz">
+        <div class="quiz-top"><span>Q 3/10</span><span class="timer">0:08</span></div>
+        <p class="question">What is the capital<br>of Portugal?</p>
+        <div class="answers">
+          <button class="answer a1">Paris</button>
+          <button class="answer a2">Rome</button>
+          <button class="answer a3">Madrid</button>
+          <button class="answer a4">Lisbon</button>
+        </div>
+      </div>
+      <div class="players">
+        <div class="avatars">
+          <span style="background:var(--chart-3)">M</span>
+          <span style="background:var(--chart-2)">L</span>
+          <span style="background:var(--chart-1)">P</span>
+          <span style="background:var(--chart-4)">S</span>
+        </div>
+        4 friends playing
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <p class="eyebrow">Games</p>
+    <h2>Start with a quiz. More on the way.</h2>
+    <div class="games">
+      <button class="game live" data-go="create">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M12 5v13"/></svg></div>
+        <span class="badge">Play now</span>
+        <h3>Quiz battle</h3>
+        <p>11 topics, from science to accounting. Faster correct answers score more.</p>
+        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2-8 players</div>
+      </button>
+      <div class="game soon">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></div>
+        <span class="badge">Coming soon</span>
+        <h3>Draw and guess</h3>
+        <p>One draws, everyone else races to guess.</p>
+        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>3-8 players</div>
+      </div>
+      <div class="game soon">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <span class="badge">Coming soon</span>
+        <h3>Tic-tac-toe</h3>
+        <p>The classic, head to head.</p>
+        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2 players</div>
+      </div>
+      <div class="game soon">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></div>
+        <span class="badge">Coming soon</span>
+        <h3>Card game</h3>
+        <p>Private hands, taking turns.</p>
+        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2-6 players</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h2>Who's the smartest in the group chat?</h2>
+      <p>Only one way to find out.</p>
+      <button class="btn" data-go="create">
+        Create Room
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ GAME ============ -->
+<main class="container" id="gameView" hidden>
+  <div class="play">
+    <div class="play-bar">
+      <span id="barInfo">Quiz battle</span>
+      <button class="link-btn" data-go="home" id="leaveBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Leave game
+      </button>
+    </div>
+    <div id="stage"></div>
+  </div>
+</main>
+
+<footer>© 2026 Brainrush</footer>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  // ---------- Data ----------
+  // Each row: [question, correct answer, wrong, wrong, wrong]
+  const TOPICS = {
+    "Science": [
+      ["What is the center of an atom called?", "Nucleus", "Electron", "Orbit", "Shell"],
+      ["What force pulls objects toward the Earth?", "Gravity", "Magnetism", "Friction", "Inertia"],
+      ["Which state of matter has a fixed shape?", "Solid", "Liquid", "Gas", "Plasma"],
+      ["At what temperature does water freeze, in degrees Celsius?", "0", "10", "-10", "32"],
+      ["What do we call animals that eat only plants?", "Herbivores", "Carnivores", "Omnivores", "Decomposers"],
+      ["Which planet is closest to the Sun?", "Mercury", "Venus", "Mars", "Earth"],
+      ["Which gas do humans need to breathe in to survive?", "Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"],
+      ["What is it called when liquid water turns into water vapour?", "Evaporation", "Condensation", "Precipitation", "Melting"],
+      ["Which instrument measures temperature?", "Thermometer", "Barometer", "Anemometer", "Odometer"],
+      ["How long does Earth take to travel once around the Sun?", "About 365 days", "About 30 days", "24 hours", "7 days"],
+      ["Which layer of the Earth do we live on?", "Crust", "Mantle", "Outer core", "Inner core"],
+      ["What is the main source of energy for life on Earth?", "The Sun", "The Moon", "Wind", "Volcanoes"],
+      ["What type of rock forms when lava cools?", "Igneous", "Sedimentary", "Metamorphic", "Limestone"],
+      ["What causes day and night on Earth?", "Earth spinning on its axis", "Earth orbiting the Sun", "The Moon blocking the Sun", "Clouds moving"],
+      ["Which of these is a renewable energy source?", "Solar power", "Coal", "Oil", "Natural gas"],
+      ["Which is the largest planet in our solar system?", "Jupiter", "Saturn", "Neptune", "Earth"],
+    ],
+    "Maths": [
+      ["What is 7 × 8?", "56", "54", "64", "48"],
+      ["What is the square root of 144?", "12", "14", "11", "16"],
+      ["The angles inside a triangle add up to how many degrees?", "180", "90", "360", "270"],
+      ["What is 25% of 200?", "50", "25", "40", "75"],
+      ["What is π rounded to two decimal places?", "3.14", "3.41", "3.12", "3.16"],
+      ["Solve for x: 3x + 5 = 20", "5", "3", "4", "6"],
+      ["What is the perimeter of a square with 6 cm sides?", "24 cm", "36 cm", "12 cm", "18 cm"],
+      ["What is 2 to the power of 5?", "32", "10", "25", "64"],
+      ["How many sides does a hexagon have?", "6", "5", "7", "8"],
+      ["What is the smallest prime number?", "2", "1", "3", "0"],
+      ["What is 0.75 as a fraction?", "3/4", "1/4", "2/3", "7/5"],
+      ["What is the area of a rectangle 8 cm long and 5 cm wide?", "40 cm²", "26 cm²", "13 cm²", "45 cm²"],
+      ["What is the slope of the line y = 4x − 2?", "4", "−2", "2", "−4"],
+      ["What is 15% of 60?", "9", "6", "12", "15"],
+      ["How many minutes are there in a day?", "1,440", "1,240", "1,640", "1,340"],
+      ["A right triangle has legs of 3 and 4. How long is the hypotenuse?", "5", "6", "7", "12"],
+      ["What is the next prime number after 7?", "11", "9", "13", "10"],
+    ],
+    "English": [
+      ["What is the plural of \"child\"?", "Children", "Childs", "Childes", "Childrens"],
+      ["Which of these words is a noun?", "Happiness", "Quickly", "Run", "Beautiful"],
+      ["What is the past tense of \"go\"?", "Went", "Goed", "Gone", "Going"],
+      ["In \"The tall boy ran\", which word is the adjective?", "Tall", "Boy", "Ran", "The"],
+      ["Which word is a synonym of \"happy\"?", "Joyful", "Sad", "Angry", "Tired"],
+      ["Which word is an antonym of \"ancient\"?", "Modern", "Old", "Historic", "Aged"],
+      ["Which punctuation mark ends a question?", "Question mark", "Full stop", "Comma", "Colon"],
+      ["\"The wind whispered through the trees\" is an example of what?", "Personification", "Simile", "Hyperbole", "Alliteration"],
+      ["\"As brave as a lion\" is an example of what?", "Simile", "Metaphor", "Personification", "Onomatopoeia"],
+      ["Which word is spelled correctly?", "Necessary", "Neccessary", "Necesary", "Neccesary"],
+      ["In \"Maria kicked the ball\", who or what is the subject?", "Maria", "Kicked", "Ball", "The"],
+      ["Which of these words is a conjunction?", "Because", "Under", "Quickly", "Happy"],
+      ["\"Buzz\", \"bang\" and \"sizzle\" are examples of what?", "Onomatopoeia", "Alliteration", "Simile", "Idioms"],
+      ["Who wrote \"Romeo and Juliet\"?", "William Shakespeare", "Charles Dickens", "Jane Austen", "Mark Twain"],
+      ["Which sentence uses \"their\" correctly?", "They lost their keys.", "Their going home.", "Put it over their.", "Their is a cat."],
+      ["What is the comparative form of \"good\"?", "Better", "Gooder", "Best", "More good"],
+    ],
+    "Geography": [
+      ["What is the capital of Portugal?", "Lisbon", "Paris", "Rome", "Madrid"],
+      ["Which is the largest ocean on Earth?", "Pacific", "Atlantic", "Indian", "Arctic"],
+      ["What is the longest river in Africa?", "Nile", "Congo", "Niger", "Zambezi"],
+      ["What is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"],
+      ["On which continent is Egypt?", "Africa", "Asia", "Europe", "South America"],
+      ["Which is the largest country by area?", "Russia", "Canada", "China", "United States"],
+      ["What is the highest mountain above sea level?", "Mount Everest", "K2", "Kilimanjaro", "Mont Blanc"],
+      ["What is the largest hot desert in the world?", "Sahara", "Gobi", "Kalahari", "Arabian"],
+      ["How many continents are there?", "7", "5", "6", "8"],
+      ["What is the capital of Japan?", "Tokyo", "Kyoto", "Osaka", "Seoul"],
+      ["Which line divides the Earth into Northern and Southern Hemispheres?", "The Equator", "The Prime Meridian", "The Tropic of Cancer", "The Arctic Circle"],
+      ["Which country has the largest population?", "India", "China", "United States", "Indonesia"],
+      ["Which waterway separates Singapore from mainland Malaysia?", "Straits of Johor", "Strait of Malacca", "Sunda Strait", "Strait of Hormuz"],
+      ["What is the capital of Canada?", "Ottawa", "Toronto", "Vancouver", "Montreal"],
+      ["Most of the Amazon rainforest is in which country?", "Brazil", "Peru", "Colombia", "Venezuela"],
+      ["Which country is shaped like a boot?", "Italy", "Spain", "Greece", "Portugal"],
+    ],
+    "History": [
+      ["In which year did humans first land on the Moon?", "1969", "1965", "1972", "1959"],
+      ["Who was the first President of the United States?", "George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"],
+      ["Which ancient civilisation built the pyramids of Giza?", "Egyptians", "Romans", "Greeks", "Maya"],
+      ["In which year did World War II end?", "1945", "1939", "1918", "1950"],
+      ["Who was the first person to walk on the Moon?", "Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn"],
+      ["In which year did Singapore become independent?", "1965", "1959", "1963", "1971"],
+      ["Who set up a British trading post in Singapore in 1819?", "Stamford Raffles", "James Cook", "Francis Light", "Lee Kuan Yew"],
+      ["The Great Wall was built to protect which country?", "China", "Japan", "Mongolia", "Korea"],
+      ["Julius Caesar was a leader of which ancient civilisation?", "Rome", "Greece", "Egypt", "Persia"],
+      ["Which ship sank in 1912 after hitting an iceberg?", "Titanic", "Lusitania", "Britannic", "Mayflower"],
+      ["In which year did the Berlin Wall fall?", "1989", "1991", "1961", "1975"],
+      ["Which country gave the Statue of Liberty to the United States?", "France", "United Kingdom", "Spain", "Italy"],
+      ["Who was Singapore's first Prime Minister?", "Lee Kuan Yew", "Goh Chok Tong", "Yusof Ishak", "Lee Hsien Loong"],
+      ["In which year did World War I begin?", "1914", "1918", "1905", "1939"],
+      ["Whose expedition was the first to sail around the world (1519–1522)?", "Ferdinand Magellan", "Christopher Columbus", "Vasco da Gama", "James Cook"],
+    ],
+    "Biology": [
+      ["Which part of the cell is known as its powerhouse?", "Mitochondria", "Nucleus", "Ribosome", "Cell wall"],
+      ["How many bones are in the adult human body?", "206", "201", "212", "196"],
+      ["Which organ pumps blood around the body?", "Heart", "Lungs", "Liver", "Kidneys"],
+      ["What process do plants use to make food from sunlight?", "Photosynthesis", "Respiration", "Digestion", "Transpiration"],
+      ["Which gas do plants take in for photosynthesis?", "Carbon dioxide", "Oxygen", "Nitrogen", "Helium"],
+      ["What molecule carries genetic information in cells?", "DNA", "ATP", "Glucose", "Haemoglobin"],
+      ["What is the largest organ of the human body?", "Skin", "Liver", "Brain", "Heart"],
+      ["Which blood cells fight infection?", "White blood cells", "Red blood cells", "Platelets", "Plasma"],
+      ["Which part of a plant absorbs water from the soil?", "Roots", "Leaves", "Flowers", "Stem"],
+      ["What are animals without a backbone called?", "Invertebrates", "Vertebrates", "Mammals", "Amphibians"],
+      ["Who proposed the theory of evolution by natural selection?", "Charles Darwin", "Gregor Mendel", "Louis Pasteur", "Isaac Newton"],
+      ["Where are most nutrients from food absorbed?", "Small intestine", "Stomach", "Large intestine", "Oesophagus"],
+      ["A frog belongs to which group of animals?", "Amphibians", "Reptiles", "Mammals", "Fish"],
+      ["How many chambers does the human heart have?", "4", "2", "3", "6"],
+      ["Which green pigment in plants captures light?", "Chlorophyll", "Melanin", "Carotene", "Haemoglobin"],
+      ["What is the fastest land animal?", "Cheetah", "Lion", "Pronghorn", "Greyhound"],
+    ],
+    "Chemistry": [
+      ["What is the chemical symbol for gold?", "Au", "Ag", "Gd", "Go"],
+      ["What is the chemical formula for water?", "H₂O", "CO₂", "O₂", "H₂O₂"],
+      ["What is the pH of pure water at 25 °C?", "7", "0", "14", "1"],
+      ["Which element has the symbol Na?", "Sodium", "Nitrogen", "Neon", "Nickel"],
+      ["Which gas makes up most of Earth's atmosphere?", "Nitrogen", "Oxygen", "Carbon dioxide", "Argon"],
+      ["What is the hardest natural substance?", "Diamond", "Quartz", "Granite", "Topaz"],
+      ["What is the chemical symbol for iron?", "Fe", "Ir", "In", "I"],
+      ["Which element has atomic number 1?", "Hydrogen", "Helium", "Oxygen", "Carbon"],
+      ["What colour does an acid turn blue litmus paper?", "Red", "Blue", "Green", "Yellow"],
+      ["What charge does an electron have?", "Negative", "Positive", "Neutral", "It changes"],
+      ["Table salt is mostly which compound?", "Sodium chloride", "Calcium carbonate", "Potassium iodide", "Sodium bicarbonate"],
+      ["What is the chemical formula for carbon dioxide?", "CO₂", "CO", "CH₄", "C₂O"],
+      ["What are helium, neon and argon called?", "Noble gases", "Halogens", "Alkali metals", "Transition metals"],
+      ["Iron rusts when it reacts with oxygen and what else?", "Water", "Nitrogen", "Carbon dioxide", "Helium"],
+      ["Which metal is liquid at room temperature?", "Mercury", "Lead", "Tin", "Aluminium"],
+    ],
+    "Physics": [
+      ["What is the SI unit of force?", "Newton", "Joule", "Watt", "Pascal"],
+      ["Roughly how fast does light travel?", "300,000 km/s", "300 km/s", "30,000 km/s", "3,000,000 km/s"],
+      ["What is the unit of electrical resistance?", "Ohm", "Volt", "Ampere", "Watt"],
+      ["Who described the three laws of motion?", "Isaac Newton", "Albert Einstein", "Galileo Galilei", "Nikola Tesla"],
+      ["Speed equals distance divided by what?", "Time", "Mass", "Force", "Acceleration"],
+      ["What kind of energy does a moving object have?", "Kinetic", "Potential", "Chemical", "Nuclear"],
+      ["Sound travels fastest through which of these?", "Solids", "Liquids", "Gases", "A vacuum"],
+      ["What is the SI unit of energy?", "Joule", "Newton", "Watt", "Hertz"],
+      ["A car travels 120 km in 2 hours. What is its average speed?", "60 km/h", "240 km/h", "120 km/h", "30 km/h"],
+      ["Which colour of visible light has the longest wavelength?", "Red", "Violet", "Blue", "Green"],
+      ["Which device turns electrical energy into motion?", "Electric motor", "Generator", "Transformer", "Battery"],
+      ["According to Ohm's law, voltage V equals what?", "I × R", "I ÷ R", "R ÷ I", "I + R"],
+      ["What is the acceleration due to gravity on Earth, roughly?", "9.8 m/s²", "1.6 m/s²", "98 m/s²", "3.7 m/s²"],
+      ["What do two like magnetic poles do?", "Repel", "Attract", "Cancel out", "Nothing"],
+      ["What is the unit of frequency?", "Hertz", "Decibel", "Watt", "Metre"],
+      ["What is it called when light bends as it enters water?", "Refraction", "Reflection", "Diffraction", "Dispersion"],
+    ],
+    "Technology": [
+      ["What does CPU stand for?", "Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Power Unit"],
+      ["How many bits are in a byte?", "8", "4", "16", "10"],
+      ["What does WWW stand for?", "World Wide Web", "Wide World Web", "World Web Wide", "Web World Wide"],
+      ["Which company makes the iPhone?", "Apple", "Samsung", "Google", "Microsoft"],
+      ["What does RAM stand for?", "Random Access Memory", "Read Access Memory", "Rapid Action Memory", "Run All Memory"],
+      ["What is the binary number 101 in decimal?", "5", "4", "6", "7"],
+      ["What does HTML stand for?", "HyperText Markup Language", "HighText Machine Language", "Hyperlink Text Mode Language", "Home Tool Markup Language"],
+      ["Which of these is an input device?", "Keyboard", "Monitor", "Printer", "Speaker"],
+      ["Which of these is an operating system?", "Windows", "Excel", "Google", "Intel"],
+      ["What does Wi-Fi let devices do?", "Connect to a network without cables", "Charge their batteries", "Print photos", "Cool the processor"],
+      ["Who co-founded Microsoft with Paul Allen?", "Bill Gates", "Steve Jobs", "Mark Zuckerberg", "Elon Musk"],
+      ["Which shortcut copies selected text on Windows?", "Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"],
+      ["Which of these units is the largest?", "Terabyte", "Gigabyte", "Megabyte", "Kilobyte"],
+      ["What does URL stand for?", "Uniform Resource Locator", "Universal Reference Link", "United Resource Line", "Uniform Read Location"],
+      ["What is software designed to harm a computer called?", "Malware", "Firmware", "Hardware", "Freeware"],
+      ["What does AI stand for?", "Artificial Intelligence", "Automated Internet", "Advanced Input", "Artificial Interface"],
+    ],
+    "Arts & Music": [
+      ["Who painted the Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Raphael", "Vincent van Gogh"],
+      ["How many keys does a standard piano have?", "88", "76", "92", "84"],
+      ["How many strings does a standard guitar have?", "6", "4", "5", "12"],
+      ["Mixing blue and yellow paint makes which colour?", "Green", "Purple", "Orange", "Brown"],
+      ["Who composed the opera \"The Magic Flute\"?", "Mozart", "Beethoven", "Bach", "Handel"],
+      ["Who painted \"The Starry Night\"?", "Vincent van Gogh", "Claude Monet", "Pablo Picasso", "Salvador Dalí"],
+      ["How many musicians are in a quartet?", "4", "3", "5", "8"],
+      ["Which string instrument is held under the chin and played with a bow?", "Violin", "Cello", "Guitar", "Harp"],
+      ["Which Spanish artist co-founded Cubism?", "Pablo Picasso", "Salvador Dalí", "Francisco Goya", "Diego Velázquez"],
+      ["In music, what does \"forte\" mean?", "Loud", "Soft", "Fast", "Slow"],
+      ["Which composer kept writing music after going deaf?", "Beethoven", "Mozart", "Vivaldi", "Chopin"],
+      ["Mixing red and white paint makes which colour?", "Pink", "Purple", "Orange", "Grey"],
+      ["What is a painting of a person called?", "Portrait", "Landscape", "Still life", "Mural"],
+      ["How many lines are in a standard music staff?", "5", "4", "6", "7"],
+      ["Which band sang \"Hey Jude\"?", "The Beatles", "The Rolling Stones", "Queen", "ABBA"],
+      ["Michelangelo painted the ceiling of which famous chapel?", "Sistine Chapel", "Notre-Dame", "Westminster Abbey", "St Paul's Cathedral"],
+    ],
+    "Accounting": [
+      ["What is the basic accounting equation?", "Assets = Liabilities + Equity", "Assets = Liabilities − Equity", "Assets + Liabilities = Equity", "Assets = Revenue − Expenses"],
+      ["Which statement shows revenue and expenses for a period?", "Income statement", "Balance sheet", "Statement of cash flows", "Trial balance"],
+      ["A balance sheet shows a business's position when?", "At a specific date", "Over a whole year", "Over a month", "Only when it starts"],
+      ["In double-entry bookkeeping, every transaction affects at least how many accounts?", "2", "1", "3", "4"],
+      ["Which side of a T-account is the debit side?", "Left", "Right", "Top", "Bottom"],
+      ["Which of these is an asset?", "Cash", "Accounts payable", "Bank loan", "Owner's capital"],
+      ["Which of these is a liability?", "Accounts payable", "Accounts receivable", "Inventory", "Equipment"],
+      ["Money customers owe to a business is called what?", "Accounts receivable", "Accounts payable", "Revenue", "Capital"],
+      ["Revenue minus expenses equals what?", "Net income", "Equity", "Total assets", "Cash flow"],
+      ["An increase in an expense is recorded as a what?", "Debit", "Credit", "Neither", "Both"],
+      ["Spreading the cost of equipment over its useful life is called what?", "Depreciation", "Accrual", "Appreciation", "Liquidation"],
+      ["Cash an owner takes out for personal use is called what?", "Drawings", "Revenue", "Expenses", "Liabilities"],
+      ["Which list of ledger balances checks that debits equal credits?", "Trial balance", "Balance sheet", "Invoice", "Receipt"],
+      ["Under accrual accounting, when is revenue recorded?", "When it is earned", "When cash is received", "When the invoice is paid", "At the end of the year"],
+      ["A $500 sale on credit increases which account?", "Accounts receivable", "Cash", "Accounts payable", "Drawings"],
+      ["How is gross profit calculated?", "Sales − Cost of goods sold", "Sales − All expenses", "Assets − Liabilities", "Cash in − Cash out"],
+      ["What is the normal balance of a revenue account?", "Credit", "Debit", "Zero", "It depends"],
+    ],
+  };
+  const TOPIC_NAMES = Object.keys(TOPICS);
+  const BANK = TOPIC_NAMES.flatMap((c) => TOPICS[c].map(([q, a, ...w]) => ({ c, q, a, w })));
+  const BOT_NAMES = ["Maya", "Leo", "Priya", "Sam", "Kenji", "Zara", "Omar", "Ivy"];
+  const COLORS = ["var(--chart-3)", "var(--chart-2)", "var(--chart-1)", "var(--chart-4)", "var(--chart-5)", "oklch(0.8 0.13 60)", "oklch(0.76 0.12 260)", "oklch(0.86 0.1 180)"];
+  const OPT_CLASS = ["a1", "a2", "a3", "a4"];
+  const SHAPES = ["▲", "◆", "●", "■"];
+  const LIMIT = 15;          // seconds per question
+  const MAX_PLAYERS = 8;
+  const PREFIX = "brainrush-v1-"; // PeerJS id prefix so codes don't collide with other apps
+
+  // ---------- Helpers ----------
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const fmtCode = (c) => c.slice(0, 3) + " " + c.slice(3);
+  const randCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  const avatar = (p, cls = "") => `<span class="av ${cls}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name.trim()[0].toUpperCase())}</span>`;
+  const canShareLink = (() => { try { return window.self === window.top && /^https?:$/.test(location.protocol); } catch (e) { return false; } })();
+
+  // UI timers (per screen) and engine timers (host game clock) are kept apart
+  let uiTimers = [], raf = null;
+  const uiLater = (fn, ms) => { const t = setTimeout(fn, ms); uiTimers.push(t); return t; };
+  const uiClear = () => { uiTimers.forEach(clearTimeout); uiTimers = []; if (raf) cancelAnimationFrame(raf); raf = null; };
+
+  let savedName = "";
+  try { savedName = localStorage.getItem("brainrush-name") || ""; } catch (e) {}
+  const saveName = (n) => { savedName = n; try { localStorage.setItem("brainrush-name", n); } catch (e) {} };
+
+  // ---------- Network state ----------
+  // net = null (offline / not in a room) | {role:'host', peer, conns:Map} | {role:'guest', peer, conn}
+  let net = null;
+  let myId = null;
+  let view = {}; // last rendered state + my local answer
+  const amHost = () => !net || net.role === "host";
+
+  function resetNet() {
+    uiClear();
+    eClear();
+    if (net) {
+      const old = net;
+      net = null;
+      try {
+        if (old.role === "host") old.conns.forEach((c) => { try { c.send({ t: "end" }); } catch (e) {} });
+        else if (old.conn) old.conn.send({ t: "leave" });
+      } catch (e) {}
+      setTimeout(() => { try { old.peer.destroy(); } catch (e) {} }, 300);
+    }
+    myId = null;
+    view = {};
+  }
+  window.addEventListener("beforeunload", () => {
+    if (!net) return;
+    try {
+      if (net.role === "host") net.conns.forEach((c) => c.send({ t: "end" }));
+      else net.conn.send({ t: "leave" });
+    } catch (e) {}
+  });
+
+  // ---------- Game engine (runs on the host only) ----------
+  let E = null;
+  let eTimers = [];
+  const eLater = (fn, ms) => { const t = setTimeout(fn, ms); eTimers.push(t); return t; };
+  const eClear = () => { eTimers.forEach(clearTimeout); eTimers = []; };
+
+  function newEngine(rounds, topics) {
+    E = { code: "", rounds, topics, phase: "lobby", players: [], qs: [], qi: 0, n: 3, qStart: 0, answers: new Map(), counts: [0, 0, 0, 0], colorIx: 0 };
+  }
+  const active = () => E.players.filter((p) => !p.gone);
+
+  function eAddPlayer(p) {
+    E.players.push({ score: 0, delta: 0, color: COLORS[E.colorIx++ % COLORS.length], ...p });
+  }
+  function eAddBot() {
+    if (E.phase !== "lobby" || E.players.length >= MAX_PLAYERS) return;
+    const used = new Set(E.players.map((p) => p.name.toLowerCase()));
+    const name = BOT_NAMES.find((n) => !used.has(n.toLowerCase())) || "Bot " + (E.players.length + 1);
+    eAddPlayer({ id: "bot-" + Math.random().toString(36).slice(2, 8), name, bot: true, skill: rand(0.45, 0.8) });
+    broadcast();
+  }
+  function eRemoveBot(id) {
+    if (E.phase !== "lobby") return;
+    E.players = E.players.filter((p) => !(p.bot && p.id === id));
+    broadcast();
+  }
+
+  function snapshot() {
+    const s = {
+      t: "state", phase: E.phase, code: E.code, topics: E.topics, online: !!net, qi: E.qi, total: E.qs.length || E.rounds, rounds: E.rounds,
+      players: E.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, delta: p.delta, host: !!p.host, bot: !!p.bot, gone: !!p.gone, answered: E.answers.has(p.id) })),
+    };
+    if (E.phase === "countdown") s.n = E.n;
+    const q = E.qs[E.qi];
+    if (q && (E.phase === "question" || E.phase === "reveal" || E.phase === "scores")) {
+      s.q = { c: q.c, q: q.q, opts: q.opts };
+      s.endsIn = Math.max(0, E.qStart + LIMIT * 1000 - performance.now());
+    }
+    if (q && (E.phase === "reveal" || E.phase === "scores")) { s.correct = q.correct; s.answer = q.a; s.counts = E.counts; }
+    return s;
+  }
+  function broadcast() {
+    if (!E) return;
+    const s = snapshot();
+    if (net && net.role === "host") net.conns.forEach((c) => { if (c.open) { try { c.send(s); } catch (e) {} } });
+    render(s);
+  }
+
+  function eStart() {
+    if (active().length < 2) return;
+    eClear();
+    E.players = E.players.filter((p) => !p.gone);
+    E.players.forEach((p) => { p.score = 0; p.delta = 0; });
+    E.qs = shuffle(BANK.filter((q) => E.topics.includes(q.c))).slice(0, E.rounds).map((q) => { const opts = shuffle([q.a, ...q.w]); return { ...q, opts, correct: opts.indexOf(q.a) }; });
+    E.qi = 0;
+    E.phase = "countdown";
+    E.n = 3;
+    const tick = () => {
+      if (E.n === 0) return eAsk();
+      broadcast();
+      E.n--;
+      eLater(tick, 900);
+    };
+    tick();
+  }
+  function eAsk() {
+    eClear();
+    E.phase = "question";
+    E.answers = new Map();
+    E.counts = [0, 0, 0, 0];
+    E.players.forEach((p) => (p.delta = 0));
+    E.qStart = performance.now();
+    const q = E.qs[E.qi];
+    eLater(eReveal, LIMIT * 1000 + 150);
+    active().filter((p) => p.bot).forEach((p) => {
+      eLater(() => {
+        const right = Math.random() < p.skill;
+        const choice = right ? q.correct : [0, 1, 2, 3].filter((i) => i !== q.correct)[Math.floor(Math.random() * 3)];
+        eAnswer(p.id, choice, E.qi);
+      }, rand(2.5, LIMIT - 0.8) * 1000);
+    });
+    broadcast();
+  }
+  function eAnswer(id, choice, qi) {
+    if (!E || E.phase !== "question" || qi !== E.qi || E.answers.has(id)) return;
+    if (!(choice >= 0 && choice <= 3)) return;
+    const p = E.players.find((x) => x.id === id);
+    if (!p || p.gone) return;
+    E.answers.set(id, { choice, time: (performance.now() - E.qStart) / 1000 });
+    broadcast();
+    eCheckAllIn();
+  }
+  function eCheckAllIn() {
+    if (E.phase === "question" && active().every((p) => E.answers.has(p.id))) eLater(eReveal, 500);
+  }
+  function eReveal() {
+    if (!E || E.phase !== "question") return;
+    eClear();
+    const q = E.qs[E.qi];
+    E.players.forEach((p) => {
+      const a = E.answers.get(p.id);
+      p.delta = a && a.choice === q.correct ? Math.round(500 + (500 * Math.max(0, LIMIT - a.time)) / LIMIT) : 0;
+      p.score += p.delta;
+    });
+    E.counts = [0, 0, 0, 0];
+    E.answers.forEach((a) => E.counts[a.choice]++);
+    E.phase = "reveal";
+    broadcast();
+    eLater(() => { E.phase = "scores"; broadcast(); }, 2600);
+  }
+  function eNext() {
+    if (E.phase !== "scores") return;
+    if (E.qi >= E.qs.length - 1) { E.phase = "winner"; broadcast(); }
+    else { E.qi++; eAsk(); }
+  }
+  function eDropGuest(id) {
+    if (!E) return;
+    if (net && net.conns) net.conns.delete(id);
+    const p = E.players.find((x) => x.id === id);
+    if (!p) return;
+    if (E.phase === "lobby") E.players = E.players.filter((x) => x !== p);
+    else p.gone = true;
+    broadcast();
+    eCheckAllIn();
+  }
+
+  // ---------- Hosting ----------
+  function hostCreate(name, rounds, offline, topics) {
+    resetNet();
+    newEngine(rounds, topics);
+    myId = "host";
+    const finish = (code, withBots) => {
+      E.code = code;
+      eAddPlayer({ id: myId, name, host: true });
+      if (withBots) { for (let i = 0; i < 3; i++) eAddBot(); }
+      broadcast();
+    };
+    if (offline) { finish(randCode(), true); return; }
+    if (!window.Peer) { showNetError(name, rounds, topics); return; }
+
+    stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Opening room</p><h2>Getting your room code…</h2><p class="sub">This takes a second or two.</p></div></div>`;
+    let tries = 0;
+    const attempt = () => {
+      const code = randCode();
+      let peer;
+      try { peer = new Peer(PREFIX + code, { debug: 0 }); } catch (e) { showNetError(name, rounds, topics); return; }
+      let opened = false;
+      const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) {} showNetError(name, rounds, topics); } }, 10000);
+      peer.on("open", () => {
+        opened = true;
+        clearTimeout(to);
+        net = { role: "host", peer, conns: new Map() };
+        finish(code, false);
+      });
+      peer.on("connection", onGuestConn);
+      peer.on("disconnected", () => { try { if (net && net.peer === peer) peer.reconnect(); } catch (e) {} });
+      peer.on("error", (err) => {
+        if (opened) return; // connection-level errors after opening are handled per guest
+        clearTimeout(to);
+        try { peer.destroy(); } catch (e) {}
+        if (err && err.type === "unavailable-id" && tries++ < 3) attempt();
+        else showNetError(name, rounds, topics);
+      });
+    };
+    attempt();
+  }
+
+  function onGuestConn(conn) {
+    conn.on("data", (msg) => {
+      if (!msg || typeof msg !== "object" || !E || !net) return;
+      if (msg.t === "join") {
+        const name = String(msg.name || "").trim().slice(0, 14);
+        let reason = null;
+        if (E.phase !== "lobby") reason = "This game has already started. Ask the host to add you before the next game.";
+        else if (E.players.length >= MAX_PLAYERS) reason = "This room is full (8 players).";
+        else if (!name) reason = "Add a name so friends know who's winning.";
+        else if (E.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) reason = `Someone called ${name} is already in this room. Try another name.`;
+        if (reason) { try { conn.send({ t: "reject", reason }); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
+        net.conns.set(conn.peer, conn);
+        eAddPlayer({ id: conn.peer, name });
+        conn.send({ t: "welcome", id: conn.peer });
+        broadcast();
+      } else if (msg.t === "answer") {
+        eAnswer(conn.peer, Number(msg.choice), Number(msg.qi));
+      } else if (msg.t === "leave") {
+        eDropGuest(conn.peer);
+      }
+    });
+    conn.on("close", () => eDropGuest(conn.peer));
+    conn.on("error", () => eDropGuest(conn.peer));
+  }
+
+  // ---------- Joining ----------
+  function guestJoin(code, name) {
+    resetNet();
+    const fmt = fmtCode(code);
+    if (!window.Peer) { renderSetup("join", { code, name, err: "Online rooms couldn't load here. Open Brainrush from its GitHub Pages link to join friends." }); return; }
+    stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Joining</p><h2>Connecting to room ${fmt}…</h2><p class="sub">Hang on while we find your friends.</p></div></div>`;
+
+    let peer;
+    try { peer = new Peer({ debug: 0 }); } catch (e) { renderSetup("join", { code, name, err: "Couldn't start an online connection on this device." }); return; }
+    let settled = false, failed = false;
+    const fail = (msg) => {
+      if (settled || failed) return;
+      failed = true;
+      clearTimeout(to);
+      try { peer.destroy(); } catch (e) {}
+      net = null;
+      renderSetup("join", { code, name, err: msg });
+    };
+    const to = setTimeout(() => fail(`Couldn't reach room ${fmt}. Check the code and make sure the host still has Brainrush open.`), 12000);
+
+    peer.on("open", () => {
+      if (failed) return;
+      const conn = peer.connect(PREFIX + code, { reliable: true });
+      net = { role: "guest", peer, conn };
+      conn.on("open", () => conn.send({ t: "join", name }));
+      conn.on("data", (msg) => {
+        if (!msg || typeof msg !== "object") return;
+        if (msg.t === "welcome") { settled = true; clearTimeout(to); myId = msg.id; }
+        else if (msg.t === "reject") fail(msg.reason || "The host couldn't let you in.");
+        else if (msg.t === "state" && settled) render(msg);
+        else if (msg.t === "end") hostGone("The host ended the game.");
+      });
+      conn.on("close", () => { if (settled && net && net.conn === conn) hostGone("The host left, so this room has closed."); });
+    });
+    peer.on("error", (err) => {
+      if (settled) return;
+      const t = err && err.type;
+      if (t === "peer-unavailable") fail(`There's no open room with code ${fmt}. Check the code with the host.`);
+      else if (t === "network" || t === "server-error" || t === "socket-error" || t === "socket-closed") fail("Couldn't reach the online room server. Check your internet connection and try again.");
+      else fail("Couldn't join the room. Try again in a moment.");
+    });
+  }
+
+  function hostGone(msg) {
+    resetNet();
+    showGame();
+    $("#barInfo").textContent = "Room closed";
+    stage.innerHTML = `
+      <div class="panel" style="text-align:center">
+        <p class="eyebrow">Room closed</p>
+        <h2>${esc(msg)}</h2>
+        <p class="sub">Start your own room or join another one.</p>
+        <div class="end-actions">
+          <button class="btn btn-primary" data-go="create">Create Room</button>
+          <button class="btn btn-secondary" data-go="join">Join with code</button>
+        </div>
+      </div>`;
+  }
+
+  function showNetError(name, rounds, topics) {
+    resetNet();
+    showGame();
+    $("#barInfo").textContent = "New room";
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Couldn't open an online room</p>
+        <h2>The room server isn't reachable from here</h2>
+        <p class="sub">Online rooms connect through the free PeerJS server. Previews on claude.ai block that connection, so friends can only join once Brainrush is on GitHub Pages. Some school or office networks block it too.</p>
+        <p class="sub">You can still play right now against bots on this device.</p>
+        <div class="end-actions" style="justify-content:flex-start">
+          <button class="btn btn-primary" id="offlineBtn">Play with bots</button>
+          <button class="btn btn-secondary" id="retryBtn">Try again</button>
+        </div>
+      </div>`;
+    $("#offlineBtn").addEventListener("click", () => hostCreate(name, rounds, true, topics));
+    $("#retryBtn").addEventListener("click", () => hostCreate(name, rounds, false, topics));
+  }
+
+  // ---------- Navigation ----------
+  function showHome() {
+    resetNet();
+    $("#home").hidden = false; $("#gameView").hidden = true;
+    setNav("navHome");
+    try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  function showGame() {
+    if (!$("#gameView").hidden) return;
+    $("#home").hidden = true; $("#gameView").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function setNav(id) {
+    document.querySelectorAll(".nav-links a").forEach((a) => a.classList.toggle("active", a.id === id));
+  }
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-go]");
+    if (!el) return;
+    e.preventDefault();
+    const go = el.dataset.go;
+    if (go === "home") showHome();
+    else renderSetup(go);
+  });
+
+  // Hero demo card
+  document.querySelectorAll(".answer").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".answer").forEach((b) => (b.style.opacity = b.textContent === "Lisbon" ? "1" : ".35"));
+  }));
+
+  // ---------- Setup (create / join) ----------
+  function renderSetup(mode, pre = {}) {
+    if (!pre.err) resetNet();
+    uiClear();
+    showGame();
+    setNav(mode === "create" ? "navCreate" : "navJoin");
+    $("#barInfo").textContent = mode === "create" ? "New room" : "Join a room";
+    let rounds = 5;
+    let picked = new Set(TOPIC_NAMES);
+    const nameVal = pre.name != null ? pre.name : savedName;
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">${mode === "create" ? "Create a room" : "Join with code"}</p>
+        <h2>${mode === "create" ? "Set up your quiz battle" : "Enter the room code"}</h2>
+        <p class="sub">${mode === "create" ? "You'll be the host. Friends join from their own phone with the code on the next screen." : "Ask the host for the 6-digit code on their screen."}</p>
+        <form class="form" id="setupForm" novalidate>
+          ${mode === "join" ? `
+          <div class="field">
+            <label for="codeInput">Room code</label>
+            <input id="codeInput" class="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="482 913" value="${pre.code ? fmtCode(pre.code) : ""}">
+            <p class="err" id="codeErr">${pre.err ? esc(pre.err) : ""}</p>
+          </div>` : ""}
+          <div class="field">
+            <label for="nameInput">Your name</label>
+            <input id="nameInput" maxlength="14" autocomplete="nickname" placeholder="e.g. Dana" value="${esc(nameVal)}">
+            <p class="err" id="nameErr"></p>
+          </div>
+          ${mode === "create" ? `
+          <div class="field">
+            <label id="roundsLbl">Questions</label>
+            <div class="chips" role="group" aria-labelledby="roundsLbl">
+              ${[5, 10, 15].map((n) => `<button type="button" class="chip" data-rounds="${n}" aria-pressed="${n === rounds}">${n}</button>`).join("")}
+            </div>
+          </div>
+          <div class="field">
+            <div class="topic-head"><label id="topicsLbl">Topics</label><button type="button" class="link-btn" id="allTopics">Select all</button></div>
+            <div class="chips" role="group" aria-labelledby="topicsLbl">
+              ${TOPIC_NAMES.map((t) => `<button type="button" class="chip" data-topic="${esc(t)}" aria-pressed="true">${esc(t)}</button>`).join("")}
+            </div>
+            <p class="topic-note" id="topicNote"></p>
+            <p class="err" id="topicErr"></p>
+          </div>` : ""}
+          <div><button class="btn btn-primary" type="submit" id="setupSubmit">${mode === "create" ? "Create Room" : "Join Room"}</button></div>
+        </form>
+      </div>`;
+
+    stage.querySelectorAll("[data-rounds]").forEach((b) => b.addEventListener("click", () => {
+      rounds = +b.dataset.rounds;
+      stage.querySelectorAll("[data-rounds]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    }));
+    const topicChips = [...stage.querySelectorAll("[data-topic]")];
+    const syncTopics = () => {
+      topicChips.forEach((c) => c.setAttribute("aria-pressed", picked.has(c.dataset.topic)));
+      const all = picked.size === TOPIC_NAMES.length;
+      const btn = $("#allTopics"); if (btn) btn.textContent = all ? "Clear all" : "Select all";
+      const n = BANK.filter((q) => picked.has(q.c)).length;
+      const note = $("#topicNote");
+      if (note) note.textContent = picked.size ? `${picked.size} topic${picked.size === 1 ? "" : "s"} · ${n} questions to draw from` : "Pick at least one topic.";
+      const te = $("#topicErr"); if (te && picked.size) te.textContent = "";
+    };
+    topicChips.forEach((c) => c.addEventListener("click", () => {
+      const t = c.dataset.topic;
+      if (picked.has(t)) picked.delete(t); else picked.add(t);
+      syncTopics();
+    }));
+    const allBtn = $("#allTopics");
+    if (allBtn) allBtn.addEventListener("click", () => {
+      picked = picked.size === TOPIC_NAMES.length ? new Set() : new Set(TOPIC_NAMES);
+      syncTopics();
+    });
+    syncTopics();
+    const codeInput = $("#codeInput");
+    if (codeInput) codeInput.addEventListener("input", () => {
+      const d = codeInput.value.replace(/\D/g, "").slice(0, 6);
+      codeInput.value = d.length > 3 ? fmtCode(d) : d;
+    });
+    const focusEl = codeInput && !pre.code ? codeInput : $("#nameInput");
+    focusEl.focus();
+
+    $("#setupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      const name = $("#nameInput").value.trim();
+      $("#nameErr").textContent = "";
+      if (!name) { $("#nameErr").textContent = "Add a name so friends know who's winning."; ok = false; }
+      let code = "";
+      if (mode === "join") {
+        code = codeInput.value.replace(/\D/g, "");
+        $("#codeErr").textContent = "";
+        if (code.length !== 6) { $("#codeErr").textContent = "Room codes have 6 digits."; ok = false; }
+      }
+      if (mode === "create" && !picked.size) { $("#topicErr").textContent = "Pick at least one topic."; ok = false; }
+      if (!ok) return;
+      saveName(name);
+      if (mode === "create") hostCreate(name, rounds, false, TOPIC_NAMES.filter((t) => picked.has(t)));
+      else guestJoin(code, name);
+    });
+  }
+
+  // ---------- Rendering (host and guests share these) ----------
+  function render(s) {
+    const prev = view.s;
+    view.s = s;
+    showGame();
+    const live = s.players.filter((p) => !p.gone).length;
+    $("#barInfo").innerHTML = `${s.online ? '<span class="live-dot"></span>' : ""}Room ${fmtCode(s.code)} · ${live} player${live === 1 ? "" : "s"}${s.online ? "" : " · offline"}`;
+    const samePhaseQ = prev && prev.qi === s.qi && (prev.phase === "question" || prev.phase === "reveal");
+    switch (s.phase) {
+      case "lobby": drawLobby(s); break;
+      case "countdown": drawCountdown(s); break;
+      case "question":
+        if (samePhaseQ && prev.phase === "question") updateQuestion(s);
+        else drawQuestion(s);
+        break;
+      case "reveal":
+        if (!(samePhaseQ && prev.phase === "question")) drawQuestion(s);
+        applyReveal(s);
+        break;
+      case "scores": drawScores(s); break;
+      case "winner": drawWinner(s); break;
+    }
+  }
+
+  function drawLobby(s) {
+    uiClear();
+    const isHost = amHost();
+    const n = s.players.length;
+    const hostP = s.players.find((p) => p.host);
+    const seats = s.players.map((p) => `
+      <div class="seat">${avatar(p)}
+        <div style="min-width:0;flex:1"><div class="name">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div><small>${p.host ? "HOST" : p.bot ? "BOT" : "READY"}</small></div>
+        ${isHost && p.bot ? `<button class="x" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}
+      </div>`).join("");
+    const empty = Array.from({ length: Math.max(0, Math.min(2, MAX_PLAYERS - n)) }, () => `<div class="seat empty">Waiting…</div>`).join("");
+    const status = s.online
+      ? (isHost ? "Room is live. Friends join from their own phone or computer." : `Waiting for ${esc(hostP ? hostP.name : "the host")} to start`)
+      : "Offline room. Only bots can join on this device.";
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Lobby</p>
+        <h2>${isHost ? (s.online ? "Share this code with your friends" : "Practice against bots") : "You're in. Hang tight."}</h2>
+        <div class="room-code">
+          <div><div class="label">Room code</div><div class="digits">${fmtCode(s.code)}</div></div>
+          ${s.online ? `<div class="copy-row">
+            <button class="link-btn" id="copyCode">Copy code</button>
+            ${canShareLink ? `<button class="link-btn" id="copyLink">Copy invite link</button>` : ""}
+          </div>` : ""}
+        </div>
+        <p class="topics-line"><b>Topics:</b> ${s.topics.length === TOPIC_NAMES.length ? "All topics" : s.topics.map(esc).join(", ")} · ${s.rounds} questions</p>
+        <div class="lobby-head">Players <span>${n}/${MAX_PLAYERS}</span></div>
+        <div class="roster">${seats}${empty}</div>
+        <div class="lobby-foot">
+          <div class="waiting"><span class="dot"></span>${status}</div>
+          ${isHost ? `<div class="copy-row">
+            <button class="btn btn-secondary btn-sm" id="addBot" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Add bot</button>
+            <button class="btn btn-primary" id="startBtn" ${n < 2 ? "disabled" : ""}>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start game</button>
+          </div>` : ""}
+        </div>
+        ${isHost && n < 2 ? `<p class="sub" style="font-size:1rem">You need at least 2 players to start. Wait for a friend or add a bot.</p>` : ""}
+      </div>`;
+    const copy = async (btn, text, done) => {
+      try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+      catch (err) { btn.textContent = text; }
+      uiLater(() => { if (btn.isConnected) btn.textContent = btn.id === "copyLink" ? "Copy invite link" : "Copy code"; }, 1600);
+    };
+    const cc = $("#copyCode"); if (cc) cc.addEventListener("click", () => copy(cc, s.code, "Copied"));
+    const cl = $("#copyLink"); if (cl) cl.addEventListener("click", () => copy(cl, location.href.split("#")[0] + "#room-" + s.code, "Link copied"));
+    if (isHost) {
+      $("#addBot").addEventListener("click", eAddBot);
+      $("#startBtn").addEventListener("click", eStart);
+      stage.querySelectorAll("[data-kick]").forEach((b) => b.addEventListener("click", () => eRemoveBot(b.dataset.kick)));
+    }
+  }
+
+  function drawCountdown(s) {
+    uiClear();
+    stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Get ready · ${s.total} questions</p><p class="sub">${s.topics.length === TOPIC_NAMES.length ? "All topics" : s.topics.map(esc).join(", ")}</p><div class="n">${s.n}</div></div></div>`;
+  }
+
+  function drawQuestion(s) {
+    uiClear();
+    if (view.choiceQi !== s.qi) { view.myChoice = null; view.choiceQi = s.qi; }
+    const deadline = performance.now() + (s.endsIn || 0);
+    const players = s.players.filter((p) => !p.gone);
+    stage.innerHTML = `
+      <div class="panel">
+        <div class="q-top"><span>Q ${s.qi + 1}/${s.total}</span><span class="q-clock calm" id="clock">0:${String(Math.ceil((s.endsIn || 0) / 1000)).padStart(2, "0")}</span></div>
+        <div class="track"><i id="trackFill" style="width:${((s.endsIn || 0) / (LIMIT * 1000)) * 100}%"></i></div>
+        <p class="q-cat">${esc(s.q.c)}</p>
+        <p class="q-text">${esc(s.q.q)}</p>
+        <div class="opts">
+          ${s.q.opts.map((o, i) => `<button class="opt ${OPT_CLASS[i]}" data-i="${i}"><span class="shape" aria-hidden="true">${SHAPES[i]}</span><span>${esc(o)}</span></button>`).join("")}
+        </div>
+        <div class="q-foot">
+          <div class="who" id="who">${players.map((p) => avatar(p).replace('class="av ', `data-pid="${esc(p.id)}" class="av `)).join("")}</div>
+          <div id="status" class="waiting" style="font-weight:600">Pick fast for more points</div>
+        </div>
+      </div>`;
+
+    const optBtns = [...stage.querySelectorAll(".opt")];
+    const lockUI = (i) => {
+      optBtns.forEach((x, k) => { x.disabled = true; x.classList.toggle("picked", k === i); x.classList.toggle("dim", k !== i); });
+      $("#status").textContent = "Locked in. Waiting for the others…";
+    };
+    if (view.myChoice != null) lockUI(view.myChoice);
+    optBtns.forEach((b) => b.addEventListener("click", () => {
+      if (view.myChoice != null || !view.s || view.s.phase !== "question") return;
+      const i = +b.dataset.i;
+      view.myChoice = i;
+      lockUI(i);
+      if (amHost()) eAnswer(myId, i, s.qi);
+      else if (net && net.conn) { try { net.conn.send({ t: "answer", choice: i, qi: s.qi }); } catch (e) {} }
+    }));
+
+    const clock = $("#clock"), fill = $("#trackFill");
+    const loop = () => {
+      const left = Math.max(0, (deadline - performance.now()) / 1000);
+      clock.textContent = "0:" + String(Math.ceil(left)).padStart(2, "0");
+      clock.classList.toggle("calm", left > 5);
+      fill.style.width = (left / LIMIT) * 100 + "%";
+      if (left > 0) raf = requestAnimationFrame(loop);
+      else { raf = null; if (view.myChoice == null) { optBtns.forEach((x) => (x.disabled = true)); $("#status").textContent = "Time's up"; } }
+    };
+    raf = requestAnimationFrame(loop);
+    updateQuestion(s);
+  }
+
+  function updateQuestion(s) {
+    const ids = new Set(s.players.filter((p) => p.answered).map((p) => p.id));
+    stage.querySelectorAll("#who .av").forEach((el) => el.classList.toggle("in", ids.has(el.dataset.pid)));
+  }
+
+  function applyReveal(s) {
+    uiClear();
+    updateQuestion(s);
+    const optBtns = [...stage.querySelectorAll(".opt")];
+    optBtns.forEach((b, i) => {
+      b.disabled = true;
+      b.classList.toggle("right", i === s.correct);
+      b.classList.toggle("dim", i !== s.correct);
+      if (!b.querySelector(".tag")) b.insertAdjacentHTML("beforeend", `<span class="tag">${s.counts[i]}</span>`);
+    });
+    const clock = $("#clock"); if (clock) clock.textContent = "0:00";
+    const me = s.players.find((p) => p.id === myId);
+    const st = $("#status");
+    if (!st || !me) return;
+    const answeredThis = view.choiceQi === s.qi && view.myChoice != null;
+    st.className = "result " + (me.delta ? "win" : "miss");
+    st.textContent = me.delta ? `+${me.delta} pts` : answeredThis ? "Not this time" : "Time's up";
+  }
+
+  function drawScores(s) {
+    uiClear();
+    const isHost = amHost();
+    const last = s.qi >= s.total - 1;
+    const ranked = s.players.slice().sort((a, b) => b.score - a.score);
+    const top = Math.max(1, ranked[0].score);
+    const leader = ranked[0];
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Scores after Q ${s.qi + 1}/${s.total}</p>
+        <h2>${leader.id === myId ? "You're in the lead" : esc(leader.name) + " is in the lead"}</h2>
+        <p class="answer-note">The answer was <b>${esc(s.answer)}</b>.</p>
+        <div class="board">
+          ${ranked.map((p, i) => `
+            <div class="row ${p.id === myId ? "me" : ""} ${p.gone ? "gone" : ""}" style="animation-delay:${i * 60}ms">
+              <span class="rank">${i + 1}</span>${avatar(p)}
+              <div style="min-width:0"><div class="nm">${esc(p.name)}${p.id === myId ? " (you)" : ""}${p.gone ? " · left" : ""}</div><div class="bar"><i data-w="${(p.score / top) * 100}" style="width:0"></i></div></div>
+              <div class="pts">${p.score.toLocaleString()}<small class="${p.delta ? "" : "zero"}">+${p.delta}</small></div>
+            </div>`).join("")}
+        </div>
+        <div class="end-actions" style="justify-content:flex-end">
+          ${isHost ? `<button class="btn btn-primary" id="nextBtn">${last ? "See the winner" : "Next question"}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`
+            : `<div class="waiting"><span class="dot"></span>Waiting for the host to continue</div>`}
+        </div>
+      </div>`;
+    requestAnimationFrame(() => stage.querySelectorAll(".bar i").forEach((b) => (b.style.width = b.dataset.w + "%")));
+    const nb = $("#nextBtn");
+    if (nb) { nb.addEventListener("click", eNext); nb.focus(); }
+  }
+
+  function drawWinner(s) {
+    uiClear();
+    const isHost = amHost();
+    const ranked = s.players.slice().sort((a, b) => b.score - a.score);
+    const me = s.players.find((p) => p.id === myId);
+    const myRank = ranked.indexOf(me) + 1;
+    const order = [ranked[1], ranked[0], ranked[2]];
+    const cls = ["p2", "p1", "p3"], place = [2, 1, 3];
+    stage.innerHTML = `
+      <div class="panel" style="text-align:center">
+        <p class="eyebrow">Final results</p>
+        <h2>${myRank === 1 ? "You're the smartest in the group chat!" : esc(ranked[0].name) + " takes the crown"}</h2>
+        <p class="sub">${myRank === 1 ? "Screenshot this before anyone asks for a rematch." : `You finished #${myRank} of ${ranked.length} with ${(me ? me.score : 0).toLocaleString()} pts.`}</p>
+        <div class="podium">
+          ${order.map((p, i) => p ? `
+            <div class="step-p ${cls[i]}">
+              ${place[i] === 1 ? `<span class="crown" aria-hidden="true">♛</span>` : ""}
+              ${avatar(p)}
+              <div class="nm">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div>
+              <div class="pts">${p.score.toLocaleString()} pts</div>
+              <div class="block">${place[i]}</div>
+            </div>` : "<div></div>").join("")}
+        </div>
+        <div class="end-actions">
+          ${isHost ? `<button class="btn btn-primary" id="againBtn">Play again</button><button class="btn btn-secondary" data-go="home">End room</button>`
+            : `<button class="btn btn-secondary" data-go="home">Leave room</button>`}
+        </div>
+        ${isHost ? "" : `<p class="sub" style="font-size:1rem">Stay here if the host starts a rematch.</p>`}
+      </div>`;
+    const ab = $("#againBtn");
+    if (ab) ab.addEventListener("click", eStart);
+  }
+
+  // ---------- Invite links: #room-482913 opens the join form ----------
+  const m = /^#room-(\d{6})$/.exec(location.hash);
+  if (m) renderSetup("join", { code: m[1] });
+})();
+</script>
+
+</body>
+</html>
