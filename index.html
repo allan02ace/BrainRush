@@ -266,6 +266,14 @@
   .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: .5rem; vertical-align: middle; animation: pulse 1.2s infinite; }
   .row.gone { opacity: .5; }
 
+  .bar-actions { display: flex; gap: .5rem; align-items: center; }
+  .pause-ov { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: oklch(0.12 0.04 285 / 78%); backdrop-filter: blur(6px); }
+  .pause-card { background: var(--card); border: 1px solid var(--border); border-radius: 2rem; padding: 2.25rem 2rem; text-align: center; max-width: 26rem; width: 100%; box-shadow: 0 30px 60px -25px oklch(0 0 0 / 60%); }
+  .pause-card .btn { margin-top: 1.5rem; }
+  .auto-next { display: grid; gap: .5rem; margin-top: 1.5rem; font-weight: 700; color: var(--muted-foreground); }
+  .auto-next .track { margin-top: 0; }
+  .next-game { text-align: left; margin-top: 2rem; }
+  .next-game .field { margin-top: 1.25rem; }
   .play.wide { max-width: 72rem; }
   .play.mid { max-width: 64rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -332,6 +340,7 @@
   .mt { fill: oklch(0.89 0.18 98 / 18%); stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: 4 3; }
   .msel { fill: none; stroke: var(--foreground); stroke-width: 3; }
   .mrm { fill: none; stroke: var(--accent); stroke-width: 3.5; animation: pulse 1s infinite; }
+  .mx { fill: none; stroke: oklch(0.68 0.24 25); stroke-width: 5; stroke-linecap: round; }
   .mlast { fill: none; stroke: oklch(1 0 0 / 55%); stroke-width: 2; stroke-dasharray: 2 3; }
   #millSvg g.act { cursor: pointer; }
   #millSvg g:focus-visible { outline: none; }
@@ -466,16 +475,31 @@
   <div class="play">
     <div class="play-bar">
       <span id="barInfo">Quiz battle</span>
+      <div class="bar-actions">
+      <button class="link-btn" id="pauseBtn" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        Pause
+      </button>
       <button class="link-btn" data-go="home" id="leaveBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         Leave game
       </button>
+      </div>
     </div>
     <div id="stage"></div>
   </div>
 </main>
 
 <footer>© 2026 Brainrush</footer>
+
+<div class="pause-ov" id="pauseOv" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+  <div class="pause-card">
+    <p class="eyebrow">Paused</p>
+    <h2 id="pauseTitle">Game paused</h2>
+    <p class="sub" id="pauseMsg"></p>
+    <button class="btn btn-primary" id="resumeBtn" hidden>Resume</button>
+  </div>
+</div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -689,6 +713,7 @@
   const OPT_CLASS = ["a1", "a2", "a3", "a4"];
   const SHAPES = ["▲", "◆", "●", "■"];
   const LIMIT = 15;          // seconds per quiz question
+  const NEXT_MS = 3000;      // scores screen auto-advances after this long
   const PREFIX = "brainrush-v1-"; // PeerJS id prefix so codes don't collide with other apps
 
   // ---------- Mystery Face: 24 original characters ----------
@@ -788,9 +813,13 @@
   const uiLater = (fn, ms) => { const t = setTimeout(fn, ms); uiTimers.push(t); return t; };
   const uiClear = () => { uiTimers.forEach(clearTimeout); uiTimers = []; if (raf) cancelAnimationFrame(raf); raf = null; };
 
-  let eTimers = [];
-  const eLater = (fn, ms) => { const t = setTimeout(fn, ms); eTimers.push(t); return t; };
-  const eClear = () => { eTimers.forEach(clearTimeout); eTimers = []; };
+  // Engine timers can be frozen and resumed (quiz pause): each task remembers how much time it has left
+  let eTasks = [], ePaused = false;
+  const eArm = (k) => { k.start = performance.now(); k.t = setTimeout(() => { eTasks = eTasks.filter((x) => x !== k); k.fn(); }, Math.max(0, k.left)); };
+  const eLater = (fn, ms) => { const k = { fn, left: ms, start: 0, t: null }; eTasks.push(k); if (!ePaused) eArm(k); return k; };
+  const eClear = () => { eTasks.forEach((k) => clearTimeout(k.t)); eTasks = []; };
+  const ePause = () => { if (ePaused) return; ePaused = true; eTasks.forEach((k) => { clearTimeout(k.t); k.left -= performance.now() - k.start; }); };
+  const eResume = () => { if (!ePaused) return; ePaused = false; eTasks.forEach(eArm); };
 
   let savedName = "";
   try { savedName = localStorage.getItem("brainrush-name") || ""; } catch (e) {}
@@ -819,10 +848,15 @@
   function resetNet() {
     uiClear();
     eClear();
+    ePaused = false;
+    const pov = $("#pauseOv"), pbtn = $("#pauseBtn");
+    if (pov) pov.hidden = true;
+    if (pbtn) pbtn.hidden = true;
     E = null;
     if (net) {
       const old = net;
       net = null;
+      if (old.hb) clearInterval(old.hb);
       try {
         if (old.role === "host") old.conns.forEach((c) => { try { c.send({ t: "end" }); } catch (e) {} });
         else if (old.conn) old.conn.send({ t: "leave" });
@@ -842,11 +876,13 @@
 
   // ---------- Quiz engine (host only) ----------
   function makeQuiz(rounds, topics) {
-    const S = { game: "quiz", level: "easy", code: "", rounds, topics, phase: "lobby", players: [], qs: [], qi: 0, n: 3, qStart: 0, answers: new Map(), counts: [0, 0, 0, 0], colorIx: 0 };
+    const S = { game: "quiz", level: "easy", code: "", rounds, topics, phase: "lobby", players: [], qs: [], qi: 0, n: 3, qStart: 0, answers: new Map(), counts: [0, 0, 0, 0], colorIx: 0, paused: false, pausedAt: 0, nextAt: 0, ready: new Set() };
     const MAX = 8;
     const skillFor = () => (S.level === "hard" ? rand(0.75, 0.95) : rand(0.3, 0.55));
     const active = () => S.players.filter((p) => !p.gone);
-    const add = (p) => S.players.push({ score: 0, delta: 0, color: COLORS[S.colorIx++ % COLORS.length], ...p });
+    // Between games everyone except the host and bots must tap ready before a rematch can start
+    const allReady = () => active().every((p) => p.host || p.bot || S.ready.has(p.id));
+    const add = (p) => { if (!S.players.some((x) => x.id === p.id)) S.players.push({ score: 0, delta: 0, color: COLORS[S.colorIx++ % COLORS.length], ...p }); };
 
     function addBot() {
       if (S.phase !== "lobby" || S.players.length >= MAX) return;
@@ -857,7 +893,10 @@
     }
     function start() {
       if (!(S.phase === "lobby" || S.phase === "winner") || active().length < 2) return;
+      if (S.phase === "winner" && !allReady()) return;
       eClear();
+      S.ready = new Set();
+      S.paused = false;
       S.players = S.players.filter((p) => !p.gone);
       S.players.forEach((p) => { p.score = 0; p.delta = 0; });
       S.qs = shuffle(BANK.filter((q) => S.topics.includes(q.c))).slice(0, S.rounds).map((q) => { const opts = shuffle([q.a, ...q.w]); return { ...q, opts, correct: opts.indexOf(q.a) }; });
@@ -886,7 +925,7 @@
       broadcast();
     }
     function answer(id, choice, qi) {
-      if (S.phase !== "question" || qi !== S.qi || S.answers.has(id) || !(choice >= 0 && choice <= 3)) return;
+      if (S.phase !== "question" || S.paused || qi !== S.qi || S.answers.has(id) || !(choice >= 0 && choice <= 3)) return;
       const p = S.players.find((x) => x.id === id);
       if (!p || p.gone) return;
       S.answers.set(id, { choice, time: (performance.now() - S.qStart) / 1000 });
@@ -909,20 +948,33 @@
       S.answers.forEach((a) => S.counts[a.choice]++);
       S.phase = "reveal";
       broadcast();
-      eLater(() => { S.phase = "scores"; broadcast(); }, 2600);
+      eLater(() => {
+        S.phase = "scores";
+        S.nextAt = performance.now() + NEXT_MS;
+        eLater(next, NEXT_MS); // moves on by itself; the host can still skip ahead
+        broadcast();
+      }, 2200);
     }
     function next() {
-      if (S.phase !== "scores") return;
-      if (S.qi >= S.qs.length - 1) { S.phase = "winner"; broadcast(); }
+      if (S.phase !== "scores" || S.paused) return;
+      eClear();
+      if (S.qi >= S.qs.length - 1) { S.ready = new Set(); S.phase = "winner"; broadcast(); }
       else { S.qi++; ask(); }
+    }
+    function setReady(id, on) {
+      if (S.phase !== "winner") return;
+      const p = S.players.find((x) => x.id === id);
+      if (!p || p.gone) return;
+      if (on) S.ready.add(id); else S.ready.delete(id);
+      broadcast();
     }
     return {
       S,
       addHost(id, name) { add({ id, name, host: true }); },
       offlineSetup() { for (let i = 0; i < 3; i++) addBot(); },
       joinReason(name) {
-        if (S.phase !== "lobby") return "This game has already started. Ask the host to add you before the next game.";
-        if (S.players.length >= MAX) return "This room is full (8 players).";
+        if (S.phase !== "lobby" && S.phase !== "winner") return "A game is in progress. Try joining again between games.";
+        if (active().length >= MAX) return "This room is full (8 players).";
         if (S.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `Someone called ${name} is already in this room. Try another name.`;
         return null;
       },
@@ -938,7 +990,11 @@
       handle(id, msg) {
         const isHost = !!(S.players.find((p) => p.id === id) || {}).host;
         if (msg.t === "answer") answer(id, Number(msg.choice), Number(msg.qi));
+        else if (msg.t === "ready") setReady(id, !!msg.on);
         else if (!isHost) return;
+        else if (msg.t === "pause") this.pause();
+        else if (msg.t === "resume") this.resume();
+        else if (msg.t === "config") this.config(msg);
         else if (msg.t === "start") start();
         else if (msg.t === "addBot") addBot();
         else if (msg.t === "level") this.setLevel(msg.level);
@@ -951,16 +1007,42 @@
         S.players.forEach((p) => { if (p.bot) p.skill = skillFor(); });
         broadcast();
       },
+      pause() {
+        if (S.paused || !["countdown", "question", "reveal", "scores"].includes(S.phase)) return;
+        S.paused = true;
+        S.pausedAt = performance.now();
+        ePause();
+        broadcast();
+      },
+      resume() {
+        if (!S.paused) return;
+        const gap = performance.now() - S.pausedAt;
+        S.qStart += gap;
+        S.nextAt += gap;
+        S.paused = false;
+        eResume();
+        broadcast();
+      },
+      // Host changes topics / question count between games without rebuilding the room
+      config(m) {
+        if (S.phase !== "winner" && S.phase !== "lobby") return;
+        const t = TOPIC_NAMES.filter((n) => Array.isArray(m.topics) && m.topics.includes(n));
+        if (t.length) S.topics = t;
+        if ([5, 10, 15].includes(Number(m.rounds))) S.rounds = Number(m.rounds);
+        broadcast();
+      },
       snap() {
         const s = {
           t: "state", game: "quiz", level: S.level, phase: S.phase, code: S.code, topics: S.topics, online: !!net, qi: S.qi, total: S.qs.length || S.rounds, rounds: S.rounds,
-          players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, delta: p.delta, host: !!p.host, bot: !!p.bot, gone: !!p.gone, answered: S.answers.has(p.id) })),
+          players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, delta: p.delta, host: !!p.host, bot: !!p.bot, gone: !!p.gone, answered: S.answers.has(p.id), ready: !!p.host || !!p.bot || S.ready.has(p.id) })),
+          paused: S.paused, allReady: allReady(),
         };
+        if (S.phase === "scores") s.nextIn = Math.max(0, S.nextAt - (S.paused ? S.pausedAt : performance.now()));
         if (S.phase === "countdown") s.n = S.n;
         const q = S.qs[S.qi];
         if (q && (S.phase === "question" || S.phase === "reveal" || S.phase === "scores")) {
           s.q = { c: q.c, q: q.q, opts: q.opts };
-          s.endsIn = Math.max(0, S.qStart + LIMIT * 1000 - performance.now());
+          s.endsIn = Math.max(0, S.qStart + LIMIT * 1000 - (S.paused ? S.pausedAt : performance.now()));
         }
         if (q && (S.phase === "reveal" || S.phase === "scores")) { s.correct = q.correct; s.answer = q.a; s.counts = S.counts; }
         return s;
@@ -971,7 +1053,7 @@
   // ---------- Mystery Face engine (host only) ----------
   function makeFace() {
     const S = { game: "face", code: "", phase: "lobby", players: [], secrets: {}, turn: null, pending: null, log: [], seq: 0, winner: null, reason: "", round: 0, colorIx: 0, botCand: [], botAsked: new Set(), botQ: null, level: "easy" };
-    const add = (p) => S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p });
+    const add = (p) => { if (!S.players.some((x) => x.id === p.id)) S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p }); };
     const nameOf = (id) => (S.players.find((p) => p.id === id) || { name: "Someone" }).name;
     const other = (id) => S.players.find((p) => p.id !== id);
     const bot = () => S.players.find((p) => p.bot);
@@ -1154,8 +1236,8 @@
 
   // ---------- Nine Men's Morris engine (host only) ----------
   function makeMill() {
-    const S = { game: "mill", level: "easy", botRm: null, code: "", phase: "lobby", players: [], board: Array(24).fill(null), left: [9, 9], turn: 0, removing: false, last: null, winner: null, reason: "", round: 0, log: [], seq: 0, colorIx: 0, botBusy: false };
-    const add = (p) => S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p });
+    const S = { game: "mill", level: "easy", botRm: null, lost: [0, 0], marks: [], code: "", phase: "lobby", players: [], board: Array(24).fill(null), left: [9, 9], turn: 0, removing: false, last: null, winner: null, reason: "", round: 0, log: [], seq: 0, colorIx: 0, botBusy: false };
+    const add = (p) => { if (!S.players.some((x) => x.id === p.id)) S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p }); };
     const push = (m) => { S.log.push({ ...m, n: ++S.seq }); if (S.log.length > 80) S.log.shift(); };
     const slotOf = (id) => S.players.findIndex((p) => p.id === id);
     const nm = (s) => (S.players[s] ? S.players[s].name : "Someone");
@@ -1176,7 +1258,7 @@
       eClear();
       S.round++;
       S.board = Array(24).fill(null);
-      S.left = [9, 9];
+      S.left = [9, 9]; S.lost = [0, 0]; S.marks = [];
       S.removing = false; S.last = null; S.winner = null; S.reason = ""; S.botBusy = false;
       S.turn = Math.random() < 0.5 ? 0 : 1;
       S.log = [];
@@ -1188,6 +1270,7 @@
     function endTurn() {
       S.turn = 1 - S.turn;
       S.removing = false;
+      S.marks = S.marks.filter((m) => m.by !== S.turn); // the remover is back on turn, so their opponent has now moved
       const t = S.turn;
       if (S.left[t] === 0 && !flying(t) && legalMoves(S.board, t, false).length === 0) { win(1 - t, `${nm(t)} is blocked and can't move.`); return; }
       broadcast();
@@ -1219,7 +1302,10 @@
       if (!takeable(S.board, o).includes(p)) return;
       S.board[p] = null;
       S.removing = false;
-      S.last = { ...(S.last || {}), removed: p };
+      S.last = { ...(S.last || {}), removed: p, removedSide: o };
+      S.lost[o]++;
+      S.marks.push({ p, by: s });
+      push({ k: "sys", text: `${nm(s)} removed one of ${nm(o)}'s pieces.` });
       if (total(o) < 3) { win(s, `${nm(s)} reduced ${nm(o)} to two pieces.`); return; }
       endTurn();
     }
@@ -1403,7 +1489,7 @@
         return {
           t: "state", game: "mill", level: S.level, code: S.code, online: !!net, phase: S.phase, round: S.round,
           players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, host: !!p.host, bot: !!p.bot })),
-          board: S.board.slice(), left: S.left.slice(), turn: S.players[S.turn] ? S.players[S.turn].id : null, removing: S.removing, last: S.last,
+          board: S.board.slice(), left: S.left.slice(), lost: S.lost.slice(), marks: S.marks.map((m) => m.p), turn: S.players[S.turn] ? S.players[S.turn].id : null, removing: S.removing, last: S.last,
           winner: S.winner, reason: S.reason, log: S.log.slice(-60), seq: S.seq,
         };
       },
@@ -1436,10 +1522,16 @@
       let opened = false;
       const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) {} showNetError(game, name, opts); } }, 10000);
       peer.on("open", () => {
+        if (opened) return; // fires again after peer.reconnect(); the room and its guests must stay as they are
         if (E !== eng) { try { peer.destroy(); } catch (e) {} return; }
         opened = true;
         clearTimeout(to);
         net = { role: "host", peer, conns: new Map() };
+        // Resend state every few seconds so a guest that missed an update catches up
+        net.hb = setInterval(() => {
+          if (!E || !net || net.role !== "host") return;
+          net.conns.forEach((c, id) => { if (c.open) { try { c.send(E.snap(id)); } catch (e) {} } });
+        }, 2500);
         finish(code);
       });
       peer.on("connection", onGuestConn);
@@ -1460,10 +1552,11 @@
       if (!msg || typeof msg !== "object" || !E || !net) return;
       if (msg.t === "join") {
         const name = String(msg.name || "").trim().slice(0, 14);
-        const reason = !name ? "Add a name so others know who you are." : E.joinReason(name);
+        const known = E.S.players.some((p) => p.id === conn.peer);
+        const reason = !name ? "Add a name so others know who you are." : known ? null : E.joinReason(name);
         if (reason) { try { conn.send({ t: "reject", reason }); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
         net.conns.set(conn.peer, conn);
-        E.join(conn.peer, name);
+        if (!known) E.join(conn.peer, name);
         conn.send({ t: "welcome", id: conn.peer });
         broadcast();
       } else if (msg.t === "leave") {
@@ -1473,7 +1566,7 @@
         E.handle(conn.peer, msg);
       }
     });
-    const gone = () => { if (net && net.conns && net.conns.has(conn.peer)) { net.conns.delete(conn.peer); if (E) E.drop(conn.peer); } };
+    const gone = () => { if (net && net.conns && net.conns.get(conn.peer) === conn) { net.conns.delete(conn.peer); if (E) E.drop(conn.peer); } };
     conn.on("close", gone);
     conn.on("error", gone);
   }
@@ -1488,7 +1581,7 @@
 
     let peer;
     try { peer = new Peer({ debug: 0 }); } catch (e) { renderSetup("join", { code, name, err: "Couldn't start an online connection on this device." }); return; }
-    let settled = false, failed = false;
+    let settled = false, failed = false, lastKey = "";
     const fail = (msg) => {
       if (settled || failed) return;
       failed = true;
@@ -1508,7 +1601,10 @@
         if (!msg || typeof msg !== "object") return;
         if (msg.t === "welcome") { settled = true; clearTimeout(to); myId = msg.id; }
         else if (msg.t === "reject") fail(msg.reason || "The host couldn't let you in.");
-        else if (msg.t === "state" && settled) render(msg);
+        else if (msg.t === "state" && settled) {
+          const key = JSON.stringify(msg, (k, v) => (k === "endsIn" ? undefined : v));
+          if (key !== lastKey) { lastKey = key; render(msg); }
+        }
         else if (msg.t === "end") hostGone("The host ended the game.");
       });
       conn.on("close", () => { if (settled && net && net.conn === conn) hostGone("The host left, so this room has closed."); });
@@ -1718,10 +1814,25 @@
     });
   }
 
+  // ---------- Pause ----------
+  $("#pauseBtn").addEventListener("click", () => send({ t: "pause" }));
+  $("#resumeBtn").addEventListener("click", () => send({ t: "resume" }));
+  function syncPause(s) {
+    const quiz = s.game === "quiz";
+    const ov = $("#pauseOv");
+    const showOv = quiz && !!s.paused;
+    ov.hidden = !showOv;
+    $("#resumeBtn").hidden = !amHost();
+    $("#pauseMsg").textContent = amHost() ? "Timers are frozen for everyone. Resume when you're ready." : "Waiting for the host to resume.";
+    $("#pauseBtn").hidden = !(quiz && amHost() && !s.paused && ["countdown", "question", "reveal", "scores"].includes(s.phase));
+    if (showOv && amHost()) $("#resumeBtn").focus();
+  }
+
   // ---------- Rendering ----------
   function render(s) {
     const prev = view.s && view.s.game === s.game ? view.s : null;
     view.s = s;
+    syncPause(s);
     const live = s.players.filter((p) => !p.gone).length;
     $("#barInfo").innerHTML = `${s.online ? '<span class="live-dot"></span>' : ""}${s.game === "face" ? "Mystery Face · " : s.game === "mill" ? "Nine Men's Morris · " : ""}Room ${fmtCode(s.code)} · ${live} player${live === 1 ? "" : "s"}${s.online ? "" : " · offline"}`;
     if (s.game === "face") return renderFace(s, prev);
@@ -1824,7 +1935,7 @@
   function drawQuestion(s) {
     uiClear();
     if (view.choiceQi !== s.qi) { view.myChoice = null; view.choiceQi = s.qi; }
-    const deadline = performance.now() + (s.endsIn || 0);
+    view.deadline = performance.now() + (s.endsIn || 0);
     const players = s.players.filter((p) => !p.gone);
     stage.innerHTML = `
       <div class="panel">
@@ -1857,7 +1968,8 @@
 
     const clock = $("#clock"), fill = $("#trackFill");
     const loop = () => {
-      const left = Math.max(0, (deadline - performance.now()) / 1000);
+      const st = view.s;
+      const left = st && st.paused ? (st.endsIn || 0) / 1000 : Math.max(0, (view.deadline - performance.now()) / 1000);
       clock.textContent = "0:" + String(Math.ceil(left)).padStart(2, "0");
       clock.classList.toggle("calm", left > 5);
       fill.style.width = (left / LIMIT) * 100 + "%";
@@ -1869,6 +1981,7 @@
   }
 
   function updateQuestion(s) {
+    if (s.phase === "question" && !s.paused && s.endsIn != null) view.deadline = performance.now() + s.endsIn;
     const ids = new Set(s.players.filter((p) => p.answered).map((p) => p.id));
     stage.querySelectorAll("#who .av").forEach((el) => el.classList.toggle("in", ids.has(el.dataset.pid)));
   }
@@ -1912,13 +2025,27 @@
               <div class="pts">${p.score.toLocaleString()}<small class="${p.delta ? "" : "zero"}">+${p.delta}</small></div>
             </div>`).join("")}
         </div>
+        <div class="auto-next"><span id="nextLbl"></span><div class="track"><i id="nextFill" style="width:100%"></i></div></div>
         <div class="end-actions" style="justify-content:flex-end">
-          ${isHost ? `<button class="btn btn-primary" id="nextBtn">${last ? "See the winner" : "Next question"}
+          ${isHost ? `<button class="btn btn-primary" id="nextBtn">${last ? "Skip to results" : "Skip ahead"}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`
-            : `<div class="waiting"><span class="dot"></span>Waiting for the host to continue</div>`}
+            : ""}
         </div>
       </div>`;
     requestAnimationFrame(() => stage.querySelectorAll(".bar i").forEach((b) => (b.style.width = b.dataset.w + "%")));
+    {
+      const bar = $("#nextFill"), lbl = $("#nextLbl");
+      view.nextDeadline = performance.now() + (s.nextIn || 0);
+      const tick = () => {
+        const st = view.s;
+        if (!st || st.phase !== "scores" || !bar.isConnected) return;
+        const left = st.paused ? (st.nextIn || 0) : Math.max(0, view.nextDeadline - performance.now());
+        bar.style.width = (left / NEXT_MS) * 100 + "%";
+        lbl.textContent = st.paused ? "Paused" : left > 0 ? `${last ? "Final results" : "Next question"} in ${Math.ceil(left / 1000)}` : "Here we go…";
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
     const nb = $("#nextBtn");
     if (nb) { nb.addEventListener("click", () => send({ t: "next" })); nb.focus(); }
   }
@@ -1931,6 +2058,12 @@
     const myRank = ranked.indexOf(me) + 1;
     const order = [ranked[1], ranked[0], ranked[2]];
     const cls = ["p2", "p1", "p3"], place = [2, 1, 3];
+    const humans = ranked.filter((p) => !p.gone && !p.bot);
+    const readyN = humans.filter((p) => p.ready).length;
+    const allT = s.topics.length === TOPIC_NAMES.length;
+    const settingsHtml = `
+      <div class="field"><label id="rLbl">Questions</label><div class="chips" role="group" aria-labelledby="rLbl">${[5, 10, 15].map((n) => `<button type="button" class="chip" data-rounds="${n}" aria-pressed="${n === s.rounds}">${n}</button>`).join("")}</div></div>
+      <div class="field"><div class="topic-head"><label id="tLbl">Topics</label>${allT ? "" : `<button type="button" class="link-btn" id="allTopics">Select all</button>`}</div><div class="chips" role="group" aria-labelledby="tLbl">${TOPIC_NAMES.map((t) => `<button type="button" class="chip" data-topic="${esc(t)}" aria-pressed="${s.topics.includes(t)}">${esc(t)}</button>`).join("")}</div></div>`;
     stage.innerHTML = `
       <div class="panel" style="text-align:center">
         <p class="eyebrow">Final results</p>
@@ -1946,15 +2079,30 @@
               <div class="block">${place[i]}</div>
             </div>` : "<div></div>").join("")}
         </div>
+        <div class="next-game">
+          <div class="lobby-head">Next game <span>${readyN}/${humans.length} ready</span></div>
+          <div class="roster">${humans.map((p) => `<div class="seat">${avatar(p)}<div style="min-width:0;flex:1"><div class="name">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div><small>${p.host ? "HOST" : p.ready ? "READY" : "NOT READY"}</small></div></div>`).join("")}</div>
+          ${isHost ? settingsHtml : `<p class="topics-line"><b>Next up:</b> ${topicLabel(s.topics)} · ${s.rounds} questions</p>`}
+        </div>
         ${isHost ? levelRow(s) : ""}
         <div class="end-actions">
-          ${isHost ? `<button class="btn btn-primary" id="againBtn">Play again</button><button class="btn btn-secondary" data-go="home">End room</button>`
-            : `<button class="btn btn-secondary" data-go="home">Leave room</button>`}
+          ${isHost ? `<button class="btn btn-primary" id="againBtn" ${s.allReady ? "" : "disabled"}>Play again</button><button class="btn btn-secondary" data-go="home">End room</button>`
+            : `<button class="btn btn-primary" id="readyBtn">${me && me.ready ? "Ready ✓ (tap to undo)" : "I'm ready"}</button><button class="btn btn-secondary" data-go="home">Leave room</button>`}
         </div>
-        ${isHost ? "" : `<p class="sub" style="font-size:1rem">Stay here if the host starts a rematch.</p>`}
+        ${isHost ? `<p class="sub" style="font-size:1rem">${s.allReady ? "Everyone is ready." : "Waiting for everyone to tap ready."}</p>` : ""}
       </div>`;
     const ab = $("#againBtn");
     if (ab) ab.addEventListener("click", () => send({ t: "start" }));
+    const rb = $("#readyBtn");
+    if (rb) rb.addEventListener("click", () => send({ t: "ready", on: !(me && me.ready) }));
+    stage.querySelectorAll("[data-rounds]").forEach((b) => b.addEventListener("click", () => send({ t: "config", topics: s.topics, rounds: +b.dataset.rounds })));
+    stage.querySelectorAll("[data-topic]").forEach((b) => b.addEventListener("click", () => {
+      const cur = new Set(s.topics), t = b.dataset.topic;
+      if (cur.has(t)) { if (cur.size > 1) cur.delete(t); } else cur.add(t);
+      send({ t: "config", topics: [...cur], rounds: s.rounds });
+    }));
+    const at = $("#allTopics");
+    if (at) at.addEventListener("click", () => send({ t: "config", topics: TOPIC_NAMES, rounds: s.rounds }));
     bindLevel();
   }
 
@@ -2295,6 +2443,7 @@
       if (targets.has(p)) out += `<circle class="mt" cx="${X(p)}" cy="${Y(p)}" r="15"/>`;
       if (v != null) out += `<g class="pwrap" data-w="${p}"><circle class="pc${v}" cx="${X(p)}" cy="${Y(p)}" r="16"/>${inMill(b, p) ? `<circle class="mmill" cx="${X(p)}" cy="${Y(p)}" r="7"/>` : ""}</g>`;
       if (s.last && (s.last.to === p || s.last.from === p)) out += `<circle class="mlast" cx="${X(p)}" cy="${Y(p)}" r="21"/>`;
+      if (v == null && (s.marks || []).includes(p)) out += `<path class="mx" pointer-events="none" d="M${X(p) - 9} ${Y(p) - 9}L${X(p) + 9} ${Y(p) + 9}M${X(p) + 9} ${Y(p) - 9}L${X(p) - 9} ${Y(p) + 9}"/>`;
       if (view.sel === p) out += `<circle class="msel" cx="${X(p)}" cy="${Y(p)}" r="21"/>`;
       if (takeSet && takeSet.has(p)) out += `<circle class="mrm" cx="${X(p)}" cy="${Y(p)}" r="22"/>`;
       out += `</g>`;
@@ -2378,7 +2527,7 @@
 
     $("#mCounts").innerHTML = s.players.map((p, i) => {
       const on = countOn(s.board, i);
-      return `<div class="mc ${play && s.turn === p.id ? "turn" : ""}"><span class="dotp pc${i}"></span><div style="min-width:0"><b>${esc(p.name)}${p.id === myId ? " (you)" : ""}</b><small>${s.left[i]} to place · ${on} on board</small></div></div>`;
+      return `<div class="mc ${play && s.turn === p.id ? "turn" : ""}"><span class="dotp pc${i}"></span><div style="min-width:0"><b>${esc(p.name)}${p.id === myId ? " (you)" : ""}</b><small>${s.left[i]} to place · ${on} on board · ${(s.lost || [0, 0])[i]} lost</small></div></div>`;
     }).join("");
 
     if (view.logSeq !== s.seq) {
