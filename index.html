@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Brainrush: party quiz battles with friends. Create a room, share the code, race the clock.">
+<meta name="description" content="Brainrush: party quiz, Mystery Face and Nine Men's Morris with friends. Create a room, share the code and play.">
 <title>Brainrush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -49,6 +49,7 @@
       radial-gradient(ellipse 50% 40% at 50% 100%, oklch(0.3 0.08 240 / 35%), transparent 70%);
     background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
   }
+  [hidden] { display: none !important; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -59,7 +60,7 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 768px) { .container { padding-left: max(2rem, env(safe-area-inset-left, 0px)); padding-right: max(2rem, env(safe-area-inset-right, 0px)); } }
-  @media (min-width: 1280px) { .container { max-width: none; padding-left: 16.25rem; padding-right: 16.25rem; } }
+  @media (min-width: 1280px) { .container { max-width: 80rem; padding-left: max(2rem, env(safe-area-inset-left, 0px)); padding-right: max(2rem, env(safe-area-inset-right, 0px)); } }
 
   /* Nav */
   header { padding-block: 1.25rem; }
@@ -74,13 +75,14 @@
   @media (min-width: 768px) { .nav-links { display: flex; } }
 
   /* Hero */
-  .hero { display: grid; gap: 4rem; align-items: center; padding-block: 3rem 6rem; }
-  @media (min-width: 1024px) { .hero { grid-template-columns: 1.1fr 1fr; padding-top: 5rem; } }
+  .hero { display: grid; gap: 3rem; align-items: center; padding-block: 1rem 5rem; }
+  @media (min-width: 1024px) { .hero { grid-template-columns: 1.1fr 1fr; gap: 4rem; padding-top: 1rem; } }
   h1 { font-size: clamp(3rem, 7.5vw, 5.4rem); font-weight: 800; line-height: .98; letter-spacing: -0.055em; text-wrap: balance; }
+  @media (min-width: 640px) { h1 .hl { white-space: nowrap; } }
   h1 .hl { color: var(--primary); position: relative; display: inline-block; }
   h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: .12em; background: var(--accent); border-radius: 999px; transform: rotate(-.6deg); z-index: -1; }
   .lead { margin-top: 2.25rem; max-width: 38rem; font-size: 1.4rem; line-height: 1.6; color: var(--muted-foreground); }
-  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2.5rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2rem; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .75rem; padding: 1.05rem 2.2rem;
     border-radius: var(--radius); font-weight: 800; font-size: 1.4rem; letter-spacing: -0.01em;
@@ -93,6 +95,20 @@
   .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 oklch(0.2 0.05 285); }
   .btn:disabled { opacity: .45; }
   .btn-sm { font-size: 1.05rem; padding: .7rem 1.3rem; }
+
+  .game-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.75rem; }
+  .game-chips span { font-family: var(--mono); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); margin-right: .15rem; }
+  .gchip { padding: .5rem 1.1rem; border-radius: 999px; background: var(--secondary); font-weight: 700; font-size: .95rem; transition: background .15s, transform .12s; }
+  .gchip:hover { background: oklch(0.34 0.07 285); transform: translateY(-1px); }
+  .pick-grid { display: grid; gap: 1.25rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .pick { text-align: left; display: flex; flex-direction: column; padding: 1.75rem 1.6rem 1.75rem; border-radius: 1.25rem; background: var(--background); border: 1px solid var(--border); transition: transform .15s, border-color .15s; min-width: 0; }
+  .pick:hover { transform: translateY(-3px); border-color: var(--primary); }
+  .pick svg { width: 34px; height: 34px; color: var(--primary); }
+  .pick h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1.1rem; }
+  .pick p { color: var(--muted-foreground); font-size: 1.05rem; line-height: 1.5; margin-top: .4rem; }
+  .pick .meta { margin-top: auto; padding-top: 1.25rem; display: flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .85rem; color: var(--muted-foreground); }
+  .pick .meta svg { width: 16px; height: 16px; color: inherit; }
+  .have-code { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 1.75rem; color: var(--muted-foreground); }
 
   /* Hero quiz card */
   .quiz-wrap { position: relative; max-width: 30rem; width: 100%; margin: 0 auto; }
@@ -250,6 +266,87 @@
   .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: .5rem; vertical-align: middle; animation: pulse 1.2s infinite; }
   .row.gone { opacity: .5; }
 
+  .play.wide { max-width: 72rem; }
+  .play.mid { max-width: 64rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rules { margin-top: 1.5rem; padding: 1.1rem 1.3rem; border-radius: 1.1rem; background: var(--background); color: var(--muted-foreground); }
+  .rules b { color: var(--foreground); }
+  .rules ol { margin: .5rem 0 0 1.2rem; display: grid; gap: .3rem; }
+  .face-game { display: grid; gap: 1.25rem; align-items: start; }
+  @media (min-width: 900px) { .face-game { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+  .fg-board, .fg-side > * { background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem; padding: 1rem; min-width: 0; }
+  .fg-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+  .fg-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .link-btn:disabled { opacity: .4; }
+  .turn-pill { padding: .4rem .9rem; border-radius: 999px; font-weight: 800; background: var(--secondary); }
+  .turn-pill.go { background: var(--primary); color: var(--primary-foreground); }
+  .turn-pill.win { background: var(--good); color: var(--primary-foreground); }
+  .turn-pill.lose { background: var(--accent); color: white; }
+  .fg-hint { color: var(--muted-foreground); font-size: .95rem; margin: .75rem 0; }
+  .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  @media (min-width: 560px) { .faces { grid-template-columns: repeat(6, 1fr); } }
+  .face { display: grid; gap: .25rem; padding: .3rem; border-radius: .8rem; background: var(--secondary); text-align: center; transition: transform .12s, opacity .2s; min-width: 0; }
+  .face:hover { transform: translateY(-2px); }
+  .face-pic { display: block; border-radius: .6rem; overflow: hidden; aspect-ratio: 1; }
+  .face-pic svg, .secret-pic svg, .mini svg { display: block; width: 100%; height: 100%; }
+  .face-name { font-size: .8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .face.down { opacity: .28; transform: scale(.92); filter: grayscale(1); }
+  .faces.guessing .face { outline: 2px dashed oklch(0.89 0.18 98 / 50%); }
+  .face.target { outline: 3px solid var(--primary); opacity: 1; filter: none; transform: none; }
+  .confirm { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-top: .9rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--background); }
+  .secret { display: flex; gap: .9rem; align-items: center; }
+  .secret-pic { width: 84px; height: 84px; border-radius: 1rem; overflow: hidden; flex: none; }
+  .secret small { color: var(--muted-foreground); font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+  .secret b { display: block; font-size: 1.4rem; }
+  .secret p { color: var(--muted-foreground); font-size: .85rem; line-height: 1.35; }
+  .over h3 { font-size: 1.6rem; font-weight: 800; }
+  .over p { color: var(--muted-foreground); margin: .3rem 0 .8rem; }
+  .reveal-row { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+  .mini { width: 52px; height: 52px; border-radius: .7rem; overflow: hidden; }
+  .chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; min-width: 0; }
+  .chat-log { height: 18rem; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; padding-right: .25rem; }
+  .msg { display: grid; gap: .15rem; max-width: 85%; }
+  .msg small { font-size: .72rem; color: var(--muted-foreground); font-family: var(--mono); }
+  .msg .bubble { padding: .5rem .8rem; border-radius: 1rem; background: var(--secondary); overflow-wrap: anywhere; }
+  .msg.me { align-self: flex-end; text-align: right; }
+  .msg.me .bubble { background: oklch(0.32 0.07 90 / 60%); }
+  .msg.k-q .bubble { font-weight: 700; }
+  .msg.sys { align-self: center; max-width: 100%; text-align: center; color: var(--muted-foreground); font-size: .85rem; }
+  .ans { font-weight: 800; }
+  .ans.yes { color: var(--good); } .ans.no { color: var(--accent); }
+  .answer-bar { display: grid; gap: .5rem; padding: .7rem; border-radius: 1rem; background: var(--background); font-weight: 700; }
+  .ans-btn { padding: .55rem 1.1rem; border-radius: .8rem; font-weight: 800; background: var(--secondary); }
+  .ans-btn.yes { background: var(--good); color: var(--primary-foreground); }
+  .ans-btn.no { background: var(--accent); color: var(--primary-foreground); }
+  .chat-form { display: flex; gap: .5rem; }
+  .chat-form input { flex: 1; min-width: 0; font: inherit; color: var(--foreground); background: var(--background); border: 2px solid var(--input); border-radius: .8rem; padding: .6rem .9rem; }
+  .chat-form input:focus { outline: none; border-color: var(--primary); }
+
+  .mill-board svg { display: block; width: 100%; max-width: 34rem; margin: 0 auto; }
+  .ml { fill: none; stroke: oklch(1 0 0 / 30%); stroke-width: 3; }
+  .pwrap { transform-box: fill-box; transform-origin: center; }
+  .mdot { fill: oklch(1 0 0 / 38%); }
+  .pc0 { fill: var(--chart-3); stroke: oklch(0.65 0.14 80); stroke-width: 3; }
+  .pc1 { fill: var(--chart-2); stroke: oklch(0.58 0.11 210); stroke-width: 3; }
+  .mmill { fill: oklch(0.2 0.05 285 / 55%); }
+  .mt { fill: oklch(0.89 0.18 98 / 18%); stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: 4 3; }
+  .msel { fill: none; stroke: var(--foreground); stroke-width: 3; }
+  .mrm { fill: none; stroke: var(--accent); stroke-width: 3.5; animation: pulse 1s infinite; }
+  .mlast { fill: none; stroke: oklch(1 0 0 / 55%); stroke-width: 2; stroke-dasharray: 2 3; }
+  #millSvg g.act { cursor: pointer; }
+  #millSvg g:focus-visible { outline: none; }
+  #millSvg g:focus-visible circle:not([fill="transparent"]) { stroke: var(--foreground); }
+  .mcounts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .9rem; }
+  .mc { display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; border-radius: .9rem; background: var(--secondary); min-width: 0; }
+  .mc.turn { outline: 2px solid var(--primary); }
+  .mc b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mc small { display: block; color: var(--muted-foreground); font-size: .75rem; }
+  .dotp { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+  .dotp.pc0 { background: var(--chart-3); } .dotp.pc1 { background: var(--chart-2); }
+
+  .level-row { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-top: 1.25rem; font-weight: 700; }
+  .over .level-row { margin: 0 0 .9rem; }
+
   @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes zoom { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes pulse { 50% { opacity: .35; } }
@@ -267,7 +364,7 @@
     </a>
     <div class="nav-links">
       <a href="#" data-go="home" class="active" id="navHome">Home</a>
-      <a href="#" data-go="create" id="navCreate">Create</a>
+      <a href="#" data-go="choose" id="navCreate">Games</a>
       <a href="#" data-go="join" id="navJoin">Join</a>
     </div>
   </nav>
@@ -278,11 +375,12 @@
   <div class="hero">
     <div>
       <h1>Grab your<br>friends.<br><span class="hl">Race the clock.</span></h1>
-      <p class="lead">A quiz battle for 2 to 8 players. One person makes a room, everyone joins with a code, and the fastest right answer wins the round.</p>
+      <p class="lead">Quick games to play with friends. Pick a game, share the 6-digit code, and everyone joins from their own phone or computer.</p>
+      <div class="game-chips" role="group" aria-label="Games you can play"><span>Play:</span><button class="gchip" data-go="create">Quiz battle</button><button class="gchip" data-go="create-face">Mystery Face</button><button class="gchip" data-go="create-mill">Nine Men's Morris</button></div>
       <div class="actions">
-        <button class="btn btn-primary" data-go="create">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Create Room
+        <button class="btn btn-primary" data-go="choose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l13-8z"/></svg>
+          Choose a game
         </button>
         <button class="btn btn-secondary" data-go="join">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
@@ -317,7 +415,7 @@
 
   <section>
     <p class="eyebrow">Games</p>
-    <h2>Start with a quiz. More on the way.</h2>
+    <h2>Pick a game. More on the way.</h2>
     <div class="games">
       <button class="game live" data-go="create">
         <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M12 5v13"/></svg></div>
@@ -333,19 +431,20 @@
         <p>One draws, everyone else races to guess.</p>
         <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>3-8 players</div>
       </div>
-      <div class="game soon">
-        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
-        <span class="badge">Coming soon</span>
-        <h3>Tic-tac-toe</h3>
-        <p>The classic, head to head.</p>
+      <button class="game live" data-go="create-face">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div>
+        <span class="badge">Play now</span>
+        <h3>Mystery Face</h3>
+        <p>Chat, ask yes/no questions and guess your opponent's secret face.</p>
         <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2 players</div>
-      </div>
-      <div class="game soon">
-        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></div>
-        <span class="badge">Coming soon</span>
-        <h3>Card game</h3>
-        <p>Private hands, taking turns.</p>
-        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2-6 players</div>
+      </button>
+      <button class="game live" data-go="create-mill">
+        <div class="game-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></div>
+        <span class="badge">Play now</span>
+        <h3>Nine Men's Morris</h3>
+        <p>The classic board game. Make mills, remove pieces and outwit your opponent.</p>
+        <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>2 players</div>
+      </button>
       </div>
     </div>
   </section>
@@ -354,8 +453,8 @@
     <div class="cta">
       <h2>Who's the smartest in the group chat?</h2>
       <p>Only one way to find out.</p>
-      <button class="btn" data-go="create">
-        Create Room
+      <button class="btn" data-go="choose">
+        Choose a game
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -589,9 +688,89 @@
   const COLORS = ["var(--chart-3)", "var(--chart-2)", "var(--chart-1)", "var(--chart-4)", "var(--chart-5)", "oklch(0.8 0.13 60)", "oklch(0.76 0.12 260)", "oklch(0.86 0.1 180)"];
   const OPT_CLASS = ["a1", "a2", "a3", "a4"];
   const SHAPES = ["▲", "◆", "●", "■"];
-  const LIMIT = 15;          // seconds per question
-  const MAX_PLAYERS = 8;
+  const LIMIT = 15;          // seconds per quiz question
   const PREFIX = "brainrush-v1-"; // PeerJS id prefix so codes don't collide with other apps
+
+  // ---------- Mystery Face: 24 original characters ----------
+  // [name, hair, longHair, glasses, hat, beard, earrings, eyes, skin]
+  const FACE_ROWS = [
+    ["Ava", "blonde", 1, 0, 0, 0, 1, "blue", 0], ["Ben", "brown", 0, 1, 0, 1, 0, "brown", 1],
+    ["Chloe", "red", 1, 0, 1, 0, 0, "green", 0], ["Dev", "black", 0, 1, 0, 0, 0, "brown", 3],
+    ["Elena", "brown", 1, 0, 0, 0, 1, "brown", 2], ["Farid", "black", 0, 0, 1, 1, 0, "brown", 3],
+    ["Grace", "grey", 1, 1, 0, 0, 1, "blue", 1], ["Hiro", "black", 0, 0, 0, 0, 0, "brown", 2],
+    ["Isla", "blonde", 0, 1, 1, 0, 0, "blue", 0], ["Jonah", "red", 0, 0, 0, 1, 0, "blue", 1],
+    ["Kai", "bald", 0, 1, 0, 1, 0, "brown", 4], ["Lena", "black", 1, 0, 0, 0, 1, "green", 4],
+    ["Marco", "brown", 0, 0, 1, 0, 0, "green", 1], ["Nadia", "brown", 1, 1, 0, 0, 1, "brown", 3],
+    ["Oscar", "grey", 0, 0, 0, 1, 0, "blue", 0], ["Priya", "black", 1, 0, 1, 0, 1, "brown", 3],
+    ["Quinn", "blonde", 0, 0, 0, 0, 1, "green", 2], ["Rosa", "red", 1, 1, 0, 0, 0, "brown", 1],
+    ["Sven", "blonde", 0, 0, 1, 1, 0, "blue", 0], ["Tara", "brown", 0, 0, 0, 0, 1, "blue", 4],
+    ["Uma", "grey", 1, 0, 1, 0, 0, "brown", 2], ["Victor", "bald", 0, 0, 0, 0, 0, "green", 2],
+    ["Wen", "black", 0, 1, 0, 0, 0, "brown", 2], ["Zoe", "black", 1, 0, 0, 0, 0, "blue", 4],
+  ];
+  const FACES = FACE_ROWS.map(([name, hair, long, glasses, hat, beard, earrings, eyes, skin]) => ({ name, hair, long: !!long, glasses: !!glasses, hat: !!hat, beard: !!beard, earrings: !!earrings, eyes, skin }));
+  const SKIN = ["#f5d6c0", "#e6b48f", "#c68c5e", "#9b6440", "#6b4329"];
+  const HAIR = { black: "#2a2220", brown: "#6b4226", blonde: "#e2c06a", red: "#b4472a", grey: "#c4bfba" };
+  const EYE = { brown: "#5a3a22", blue: "#3b7bd4", green: "#3f9a5a" };
+  const FACE_BG = ["#f3d36b", "#8fd3e8", "#f28b82", "#c9a7f0", "#8fe0b0", "#f6b77a"];
+  const SHIRT = ["#3d4b8f", "#b8434b", "#2f7d6d", "#7a4fa3", "#c47f2c", "#46566b"];
+
+  function faceSVG(i) {
+    const f = FACES[i];
+    const skin = SKIN[f.skin], hair = HAIR[f.hair], bg = FACE_BG[i % 6], shirt = SHIRT[(i * 5) % 6];
+    let s = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>`;
+    if (f.long) s += `<path d="M24 50 Q21 21 50 19 Q79 21 76 50 L81 94 L19 94 Z" fill="${hair}"/>`;
+    s += `<path d="M12 100 Q15 77 50 75 Q85 77 88 100 Z" fill="${shirt}"/>`;
+    s += `<rect x="43" y="62" width="14" height="16" rx="4" fill="${skin}"/>`;
+    s += `<circle cx="29" cy="50" r="5" fill="${skin}"/><circle cx="71" cy="50" r="5" fill="${skin}"/>`;
+    if (f.earrings) s += `<circle cx="29" cy="57.5" r="2.8" fill="#f2c230" stroke="#9a7413" stroke-width=".8"/><circle cx="71" cy="57.5" r="2.8" fill="#f2c230" stroke="#9a7413" stroke-width=".8"/>`;
+    s += `<ellipse cx="50" cy="48" rx="21" ry="24" fill="${skin}"/>`;
+    if (f.beard) s += `<path d="M29.5 49 Q30 75 50 77 Q70 75 70.5 49 Q67 62 58 62 Q50 58 42 62 Q33 62 29.5 49 Z" fill="${hair || HAIR.brown}"/>`;
+    if (hair) s += `<path d="M28 47 Q26 21 50 21 Q74 21 72 47 Q68 32 50 31.5 Q33 32 28 47 Z" fill="${hair}"/>`;
+    s += `<circle cx="42" cy="48" r="3.5" fill="#fff"/><circle cx="58" cy="48" r="3.5" fill="#fff"/><circle cx="42" cy="48.4" r="2.2" fill="${EYE[f.eyes]}"/><circle cx="58" cy="48.4" r="2.2" fill="${EYE[f.eyes]}"/>`;
+    s += `<path d="M37 42 Q42 39.5 46 42 M54 42 Q58 39.5 63 42" stroke="#3a2a22" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M50 50 Q48 56 51 57" stroke="rgba(0,0,0,.25)" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    s += f.beard
+      ? `<path d="M44 64 Q50 67 56 64" stroke="#7a2e2e" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<path d="M43 61 Q50 67 57 61" stroke="#7a2e2e" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if (f.glasses) s += `<g fill="rgba(255,255,255,.18)" stroke="#1f1b2e" stroke-width="1.8"><rect x="35" y="43" width="13" height="10" rx="3.5"/><rect x="52" y="43" width="13" height="10" rx="3.5"/><path d="M48 47 h4" fill="none"/></g>`;
+    if (f.hat) s += `<path d="M22 35 Q50 27 78 35 L76 39.5 Q50 32 24 39.5 Z" fill="#2c2f4a"/><path d="M31 35 Q31 13 50 12 Q69 13 69 35 Q50 30 31 35 Z" fill="#2c2f4a"/><path d="M31 31 Q50 26 69 31 L69 34.5 Q50 29.5 31 34.5 Z" fill="#c8434b"/>`;
+    return s + "</svg>";
+  }
+
+  // Questions the bot can ask, and a simple reader for questions people ask the bot
+  const HAIR_COLOURS = ["black", "brown", "blonde", "red", "grey"];
+  const EYE_COLOURS = ["blue", "green", "brown"];
+  const BOT_QS = [
+    { q: "Does your person wear glasses?", test: (f) => f.glasses },
+    { q: "Is your person wearing a hat?", test: (f) => f.hat },
+    { q: "Does your person have a beard?", test: (f) => f.beard },
+    { q: "Does your person wear earrings?", test: (f) => f.earrings },
+    { q: "Is your person bald?", test: (f) => f.hair === "bald" },
+    { q: "Does your person have long hair?", test: (f) => f.long },
+    ...HAIR_COLOURS.map((c) => ({ q: `Does your person have ${c} hair?`, test: (f) => f.hair === c })),
+    ...EYE_COLOURS.map((c) => ({ q: `Does your person have ${c} eyes?`, test: (f) => f.eyes === c })),
+  ];
+  const COLOUR_WORDS = { black: ["black", "dark"], brown: ["brown"], blonde: ["blonde", "blond", "yellow", "golden"], red: ["red", "ginger", "orange"], grey: ["grey", "gray", "white", "silver"], blue: ["blue"], green: ["green"] };
+  function readQuestion(text) {
+    const t = " " + String(text).toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ") + " ";
+    const has = (re) => re.test(t);
+    const tests = [];
+    FACES.forEach((f) => { if (t.includes(" " + f.name.toLowerCase() + " ")) tests.push((x) => x.name === f.name); });
+    if (has(/glass|spectacle| specs /)) tests.push((f) => f.glasses);
+    if (has(/ hats? | caps? | beanie/)) tests.push((f) => f.hat);
+    if (has(/beard|moustache|mustache|facial hair|stubble/)) tests.push((f) => f.beard);
+    if (has(/earring/)) tests.push((f) => f.earrings);
+    if (has(/bald|no hair/)) tests.push((f) => f.hair === "bald");
+    if (has(/ long /) && has(/hair/)) tests.push((f) => f.long);
+    if (has(/ short /) && has(/hair/)) tests.push((f) => f.hair !== "bald" && !f.long);
+    const aboutEyes = has(/ eyes? /);
+    Object.entries(COLOUR_WORDS).forEach(([c, words]) => {
+      if (!words.some((w) => t.includes(" " + w + " "))) return;
+      if (aboutEyes && EYE_COLOURS.includes(c)) tests.push((f) => f.eyes === c);
+      else if (HAIR_COLOURS.includes(c)) tests.push((f) => f.hair === c);
+    });
+    return tests;
+  }
 
   // ---------- Helpers ----------
   const $ = (s) => document.querySelector(s);
@@ -602,12 +781,16 @@
   const fmtCode = (c) => c.slice(0, 3) + " " + c.slice(3);
   const randCode = () => String(Math.floor(100000 + Math.random() * 900000));
   const avatar = (p, cls = "") => `<span class="av ${cls}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name.trim()[0].toUpperCase())}</span>`;
+  const topicLabel = (topics) => (topics.length === TOPIC_NAMES.length ? "All topics" : topics.map(esc).join(", "));
   const canShareLink = (() => { try { return window.self === window.top && /^https?:$/.test(location.protocol); } catch (e) { return false; } })();
 
-  // UI timers (per screen) and engine timers (host game clock) are kept apart
   let uiTimers = [], raf = null;
   const uiLater = (fn, ms) => { const t = setTimeout(fn, ms); uiTimers.push(t); return t; };
   const uiClear = () => { uiTimers.forEach(clearTimeout); uiTimers = []; if (raf) cancelAnimationFrame(raf); raf = null; };
+
+  let eTimers = [];
+  const eLater = (fn, ms) => { const t = setTimeout(fn, ms); eTimers.push(t); return t; };
+  const eClear = () => { eTimers.forEach(clearTimeout); eTimers = []; };
 
   let savedName = "";
   try { savedName = localStorage.getItem("brainrush-name") || ""; } catch (e) {}
@@ -617,12 +800,26 @@
   // net = null (offline / not in a room) | {role:'host', peer, conns:Map} | {role:'guest', peer, conn}
   let net = null;
   let myId = null;
-  let view = {}; // last rendered state + my local answer
+  let E = null;    // the running game engine (host only)
+  let view = {};   // what this device last rendered
   const amHost = () => !net || net.role === "host";
+
+  // Every player action goes through send(): the host applies it directly, guests send it to the host
+  function send(msg) {
+    if (amHost()) { if (E) E.handle(myId, msg); }
+    else if (net && net.conn) { try { net.conn.send(msg); } catch (e) {} }
+  }
+
+  function broadcast() {
+    if (!E) return;
+    if (net && net.role === "host") net.conns.forEach((c, id) => { if (c.open) { try { c.send(E.snap(id)); } catch (e) {} } });
+    render(E.snap(myId));
+  }
 
   function resetNet() {
     uiClear();
     eClear();
+    E = null;
     if (net) {
       const old = net;
       net = null;
@@ -643,168 +840,616 @@
     } catch (e) {}
   });
 
-  // ---------- Game engine (runs on the host only) ----------
-  let E = null;
-  let eTimers = [];
-  const eLater = (fn, ms) => { const t = setTimeout(fn, ms); eTimers.push(t); return t; };
-  const eClear = () => { eTimers.forEach(clearTimeout); eTimers = []; };
+  // ---------- Quiz engine (host only) ----------
+  function makeQuiz(rounds, topics) {
+    const S = { game: "quiz", level: "easy", code: "", rounds, topics, phase: "lobby", players: [], qs: [], qi: 0, n: 3, qStart: 0, answers: new Map(), counts: [0, 0, 0, 0], colorIx: 0 };
+    const MAX = 8;
+    const skillFor = () => (S.level === "hard" ? rand(0.75, 0.95) : rand(0.3, 0.55));
+    const active = () => S.players.filter((p) => !p.gone);
+    const add = (p) => S.players.push({ score: 0, delta: 0, color: COLORS[S.colorIx++ % COLORS.length], ...p });
 
-  function newEngine(rounds, topics) {
-    E = { code: "", rounds, topics, phase: "lobby", players: [], qs: [], qi: 0, n: 3, qStart: 0, answers: new Map(), counts: [0, 0, 0, 0], colorIx: 0 };
-  }
-  const active = () => E.players.filter((p) => !p.gone);
-
-  function eAddPlayer(p) {
-    E.players.push({ score: 0, delta: 0, color: COLORS[E.colorIx++ % COLORS.length], ...p });
-  }
-  function eAddBot() {
-    if (E.phase !== "lobby" || E.players.length >= MAX_PLAYERS) return;
-    const used = new Set(E.players.map((p) => p.name.toLowerCase()));
-    const name = BOT_NAMES.find((n) => !used.has(n.toLowerCase())) || "Bot " + (E.players.length + 1);
-    eAddPlayer({ id: "bot-" + Math.random().toString(36).slice(2, 8), name, bot: true, skill: rand(0.45, 0.8) });
-    broadcast();
-  }
-  function eRemoveBot(id) {
-    if (E.phase !== "lobby") return;
-    E.players = E.players.filter((p) => !(p.bot && p.id === id));
-    broadcast();
-  }
-
-  function snapshot() {
-    const s = {
-      t: "state", phase: E.phase, code: E.code, topics: E.topics, online: !!net, qi: E.qi, total: E.qs.length || E.rounds, rounds: E.rounds,
-      players: E.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, delta: p.delta, host: !!p.host, bot: !!p.bot, gone: !!p.gone, answered: E.answers.has(p.id) })),
-    };
-    if (E.phase === "countdown") s.n = E.n;
-    const q = E.qs[E.qi];
-    if (q && (E.phase === "question" || E.phase === "reveal" || E.phase === "scores")) {
-      s.q = { c: q.c, q: q.q, opts: q.opts };
-      s.endsIn = Math.max(0, E.qStart + LIMIT * 1000 - performance.now());
-    }
-    if (q && (E.phase === "reveal" || E.phase === "scores")) { s.correct = q.correct; s.answer = q.a; s.counts = E.counts; }
-    return s;
-  }
-  function broadcast() {
-    if (!E) return;
-    const s = snapshot();
-    if (net && net.role === "host") net.conns.forEach((c) => { if (c.open) { try { c.send(s); } catch (e) {} } });
-    render(s);
-  }
-
-  function eStart() {
-    if (active().length < 2) return;
-    eClear();
-    E.players = E.players.filter((p) => !p.gone);
-    E.players.forEach((p) => { p.score = 0; p.delta = 0; });
-    E.qs = shuffle(BANK.filter((q) => E.topics.includes(q.c))).slice(0, E.rounds).map((q) => { const opts = shuffle([q.a, ...q.w]); return { ...q, opts, correct: opts.indexOf(q.a) }; });
-    E.qi = 0;
-    E.phase = "countdown";
-    E.n = 3;
-    const tick = () => {
-      if (E.n === 0) return eAsk();
+    function addBot() {
+      if (S.phase !== "lobby" || S.players.length >= MAX) return;
+      const used = new Set(S.players.map((p) => p.name.toLowerCase()));
+      const name = BOT_NAMES.find((n) => !used.has(n.toLowerCase())) || "Bot " + (S.players.length + 1);
+      add({ id: "bot-" + Math.random().toString(36).slice(2, 8), name, bot: true, skill: skillFor() });
       broadcast();
-      E.n--;
-      eLater(tick, 900);
+    }
+    function start() {
+      if (!(S.phase === "lobby" || S.phase === "winner") || active().length < 2) return;
+      eClear();
+      S.players = S.players.filter((p) => !p.gone);
+      S.players.forEach((p) => { p.score = 0; p.delta = 0; });
+      S.qs = shuffle(BANK.filter((q) => S.topics.includes(q.c))).slice(0, S.rounds).map((q) => { const opts = shuffle([q.a, ...q.w]); return { ...q, opts, correct: opts.indexOf(q.a) }; });
+      S.qi = 0;
+      S.phase = "countdown";
+      S.n = 3;
+      const tick = () => { if (S.n === 0) return ask(); broadcast(); S.n--; eLater(tick, 900); };
+      tick();
+    }
+    function ask() {
+      eClear();
+      S.phase = "question";
+      S.answers = new Map();
+      S.counts = [0, 0, 0, 0];
+      S.players.forEach((p) => (p.delta = 0));
+      S.qStart = performance.now();
+      const q = S.qs[S.qi];
+      eLater(reveal, LIMIT * 1000 + 150);
+      active().filter((p) => p.bot).forEach((p) => {
+        eLater(() => {
+          const right = Math.random() < p.skill;
+          const choice = right ? q.correct : [0, 1, 2, 3].filter((i) => i !== q.correct)[Math.floor(Math.random() * 3)];
+          answer(p.id, choice, S.qi);
+        }, (S.level === "hard" ? rand(2, 9) : rand(4, LIMIT - 0.8)) * 1000);
+      });
+      broadcast();
+    }
+    function answer(id, choice, qi) {
+      if (S.phase !== "question" || qi !== S.qi || S.answers.has(id) || !(choice >= 0 && choice <= 3)) return;
+      const p = S.players.find((x) => x.id === id);
+      if (!p || p.gone) return;
+      S.answers.set(id, { choice, time: (performance.now() - S.qStart) / 1000 });
+      broadcast();
+      checkAllIn();
+    }
+    function checkAllIn() {
+      if (S.phase === "question" && active().every((p) => S.answers.has(p.id))) eLater(reveal, 500);
+    }
+    function reveal() {
+      if (S.phase !== "question") return;
+      eClear();
+      const q = S.qs[S.qi];
+      S.players.forEach((p) => {
+        const a = S.answers.get(p.id);
+        p.delta = a && a.choice === q.correct ? Math.round(500 + (500 * Math.max(0, LIMIT - a.time)) / LIMIT) : 0;
+        p.score += p.delta;
+      });
+      S.counts = [0, 0, 0, 0];
+      S.answers.forEach((a) => S.counts[a.choice]++);
+      S.phase = "reveal";
+      broadcast();
+      eLater(() => { S.phase = "scores"; broadcast(); }, 2600);
+    }
+    function next() {
+      if (S.phase !== "scores") return;
+      if (S.qi >= S.qs.length - 1) { S.phase = "winner"; broadcast(); }
+      else { S.qi++; ask(); }
+    }
+    return {
+      S,
+      addHost(id, name) { add({ id, name, host: true }); },
+      offlineSetup() { for (let i = 0; i < 3; i++) addBot(); },
+      joinReason(name) {
+        if (S.phase !== "lobby") return "This game has already started. Ask the host to add you before the next game.";
+        if (S.players.length >= MAX) return "This room is full (8 players).";
+        if (S.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `Someone called ${name} is already in this room. Try another name.`;
+        return null;
+      },
+      join(id, name) { add({ id, name }); },
+      drop(id) {
+        const p = S.players.find((x) => x.id === id);
+        if (!p) return;
+        if (S.phase === "lobby") S.players = S.players.filter((x) => x !== p);
+        else p.gone = true;
+        broadcast();
+        checkAllIn();
+      },
+      handle(id, msg) {
+        const isHost = !!(S.players.find((p) => p.id === id) || {}).host;
+        if (msg.t === "answer") answer(id, Number(msg.choice), Number(msg.qi));
+        else if (!isHost) return;
+        else if (msg.t === "start") start();
+        else if (msg.t === "addBot") addBot();
+        else if (msg.t === "level") this.setLevel(msg.level);
+        else if (msg.t === "kick" && S.phase === "lobby") { S.players = S.players.filter((p) => !(p.bot && p.id === msg.id)); broadcast(); }
+        else if (msg.t === "next") next();
+      },
+      setLevel(l) {
+        if (!["easy", "hard"].includes(l)) return;
+        S.level = l;
+        S.players.forEach((p) => { if (p.bot) p.skill = skillFor(); });
+        broadcast();
+      },
+      snap() {
+        const s = {
+          t: "state", game: "quiz", level: S.level, phase: S.phase, code: S.code, topics: S.topics, online: !!net, qi: S.qi, total: S.qs.length || S.rounds, rounds: S.rounds,
+          players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, score: p.score, delta: p.delta, host: !!p.host, bot: !!p.bot, gone: !!p.gone, answered: S.answers.has(p.id) })),
+        };
+        if (S.phase === "countdown") s.n = S.n;
+        const q = S.qs[S.qi];
+        if (q && (S.phase === "question" || S.phase === "reveal" || S.phase === "scores")) {
+          s.q = { c: q.c, q: q.q, opts: q.opts };
+          s.endsIn = Math.max(0, S.qStart + LIMIT * 1000 - performance.now());
+        }
+        if (q && (S.phase === "reveal" || S.phase === "scores")) { s.correct = q.correct; s.answer = q.a; s.counts = S.counts; }
+        return s;
+      },
     };
-    tick();
   }
-  function eAsk() {
-    eClear();
-    E.phase = "question";
-    E.answers = new Map();
-    E.counts = [0, 0, 0, 0];
-    E.players.forEach((p) => (p.delta = 0));
-    E.qStart = performance.now();
-    const q = E.qs[E.qi];
-    eLater(eReveal, LIMIT * 1000 + 150);
-    active().filter((p) => p.bot).forEach((p) => {
-      eLater(() => {
-        const right = Math.random() < p.skill;
-        const choice = right ? q.correct : [0, 1, 2, 3].filter((i) => i !== q.correct)[Math.floor(Math.random() * 3)];
-        eAnswer(p.id, choice, E.qi);
-      }, rand(2.5, LIMIT - 0.8) * 1000);
+
+  // ---------- Mystery Face engine (host only) ----------
+  function makeFace() {
+    const S = { game: "face", code: "", phase: "lobby", players: [], secrets: {}, turn: null, pending: null, log: [], seq: 0, winner: null, reason: "", round: 0, colorIx: 0, botCand: [], botAsked: new Set(), botQ: null, level: "easy" };
+    const add = (p) => S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p });
+    const nameOf = (id) => (S.players.find((p) => p.id === id) || { name: "Someone" }).name;
+    const other = (id) => S.players.find((p) => p.id !== id);
+    const bot = () => S.players.find((p) => p.bot);
+    const push = (m) => { S.log.push({ ...m, n: ++S.seq }); if (S.log.length > 80) S.log.shift(); };
+
+    function start() {
+      if (S.players.length < 2 || !(S.phase === "lobby" || S.phase === "over")) return;
+      eClear();
+      S.round++;
+      const picks = shuffle(FACES.map((_, i) => i));
+      S.players.forEach((p, i) => (S.secrets[p.id] = picks[i]));
+      S.turn = S.players[Math.random() < 0.5 ? 0 : 1].id;
+      S.pending = null; S.winner = null; S.reason = "";
+      S.log = [];
+      const b = bot();
+      if (b) { S.botCand = FACES.map((_, i) => i).filter((i) => i !== S.secrets[b.id]); S.botAsked = new Set(); S.botQ = null; }
+      push({ k: "sys", text: `Round ${S.round}. ${nameOf(S.turn)} asks first.` });
+      S.phase = "ask";
+      broadcast();
+      botTurn();
+    }
+    function chat(id, text) {
+      text = String(text || "").trim().slice(0, 200);
+      if (!text || S.phase === "lobby") return;
+      if (S.phase === "ask" && S.turn === id && /\?\s*$/.test(text)) {
+        push({ k: "q", from: id, text });
+        S.pending = { from: id };
+        S.phase = "answer";
+      } else push({ k: "chat", from: id, text });
+      broadcast();
+      botTurn();
+    }
+    function answer(id, val) {
+      if (S.phase !== "answer" || !S.pending || S.pending.from === id || !["yes", "no", "unsure"].includes(val)) return;
+      const b = bot();
+      if (b && S.pending.from === b.id && S.botQ) {
+        if (val === "yes") S.botCand = S.botCand.filter((i) => S.botQ.test(FACES[i]));
+        else if (val === "no") S.botCand = S.botCand.filter((i) => !S.botQ.test(FACES[i]));
+        S.botQ = null;
+      }
+      push({ k: "a", from: id, ans: val, text: { yes: "Yes", no: "No", unsure: "Not sure" }[val] });
+      S.pending = null;
+      S.turn = id;
+      S.phase = "ask";
+      broadcast();
+      botTurn();
+    }
+    function guess(id, idx) {
+      if (S.phase !== "ask" || S.turn !== id || !(idx >= 0 && idx < FACES.length)) return;
+      const o = other(id);
+      const right = S.secrets[o.id] === idx;
+      push({ k: "guess", from: id, text: `Is it ${FACES[idx].name}?` });
+      S.winner = right ? id : o.id;
+      S.reason = right ? `${nameOf(id)} guessed ${FACES[idx].name}. Correct!` : `${nameOf(id)} guessed ${FACES[idx].name}, but it was ${FACES[S.secrets[o.id]].name}.`;
+      push({ k: "sys", text: S.reason });
+      S.phase = "over";
+      eClear();
+      broadcast();
+    }
+    // The bot answers by reading keywords, and asks whichever question splits its remaining faces best
+    function botTurn() {
+      const b = bot();
+      if (!b || S.phase === "lobby" || S.phase === "over") return;
+      if (S.phase === "answer" && S.pending && S.pending.from !== b.id) {
+        const n = S.seq;
+        eLater(() => {
+          if (S.phase !== "answer" || S.seq !== n) return;
+          const tests = readQuestion(S.log[S.log.length - 1].text);
+          if (!tests.length) {
+            answer(b.id, "unsure");
+            push({ k: "chat", from: b.id, text: "I'm a bot, so I only understand questions about hair, glasses, hats, beards, earrings, eye colour or a name." });
+            broadcast();
+            return;
+          }
+          const f = FACES[S.secrets[b.id]];
+          answer(b.id, tests.every((t) => t(f)) ? "yes" : "no");
+        }, rand(1100, 2000));
+      } else if (S.phase === "ask" && S.turn === b.id) {
+        eLater(() => {
+          if (S.phase !== "ask" || S.turn !== b.id) return;
+          const cand = S.botCand;
+          if (cand.length <= 1 || (S.level === "easy" && cand.length === 2)) { guess(b.id, cand.length ? cand[Math.floor(Math.random() * cand.length)] : Math.floor(Math.random() * FACES.length)); return; }
+          let best = null, bestGap = Infinity;
+          shuffle(BOT_QS).forEach((q) => {
+            if (S.botAsked.has(q.q)) return;
+            const yes = cand.filter((i) => q.test(FACES[i])).length;
+            if (yes === 0 || yes === cand.length) return;
+            const gap = S.level === "hard" ? Math.abs(yes - cand.length / 2) : Math.random() * 10;
+            if (gap < bestGap) { best = q; bestGap = gap; }
+          });
+          if (!best) { guess(b.id, cand[Math.floor(Math.random() * cand.length)]); return; }
+          S.botAsked.add(best.q);
+          S.botQ = best;
+          chat(b.id, best.q);
+        }, rand(1400, 2400));
+      }
+    }
+    return {
+      S,
+      addHost(id, name) { add({ id, name, host: true }); },
+      addBot() { if (S.phase === "lobby" && S.players.length < 2) { add({ id: "bot-face", name: "Pip", bot: true }); broadcast(); } },
+      offlineSetup() { this.addBot(); },
+      joinReason(name) {
+        if (S.phase !== "lobby") return "This game has already started.";
+        if (S.players.length >= 2) return "Mystery Face is for 2 players, and this room is full.";
+        if (S.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `Someone called ${name} is already in this room. Try another name.`;
+        return null;
+      },
+      join(id, name) { add({ id, name }); },
+      drop(id) {
+        const p = S.players.find((x) => x.id === id);
+        if (!p) return;
+        if (S.phase === "lobby") S.players = S.players.filter((x) => x !== p);
+        else {
+          S.players = S.players.filter((x) => x !== p);
+          if (S.phase !== "over") { S.phase = "over"; S.winner = myId; S.reason = `${p.name} left the game.`; push({ k: "sys", text: S.reason }); }
+          S.phase = "lobby-after";
+        }
+        eClear();
+        broadcast();
+      },
+      handle(id, msg) {
+        const isHost = !!(S.players.find((p) => p.id === id) || {}).host;
+        if (msg.t === "chat") chat(id, msg.text);
+        else if (msg.t === "answer") answer(id, msg.val);
+        else if (msg.t === "guess") guess(id, Number(msg.idx));
+        else if (!isHost) return;
+        else if (msg.t === "level") this.setLevel(msg.level);
+        else if (msg.t === "start") start();
+        else if (msg.t === "addBot") this.addBot();
+      },
+      setLevel(l) {
+        if (!["easy", "hard"].includes(l)) return;
+        S.level = l;
+        
+        broadcast();
+      },
+      snap(forId) {
+        return {
+          t: "state", game: "face", level: S.level, code: S.code, online: !!net, phase: S.phase, round: S.round,
+          players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, host: !!p.host, bot: !!p.bot })),
+          turn: S.turn, pending: S.pending ? { from: S.pending.from } : null, log: S.log.slice(-60), seq: S.seq,
+          mySecret: S.secrets[forId], winner: S.winner, reason: S.reason,
+          reveal: S.phase === "over" || S.phase === "lobby-after" ? S.secrets : null,
+        };
+      },
+    };
+  }
+
+  // ---------- Nine Men's Morris: board geometry and rules ----------
+  // 24 points on three nested squares. Points 0-7 are the outer ring, 8-15 the middle, 16-23 the inner.
+  // Within a ring, 0 is the top-left corner and numbers run clockwise; odd numbers are the side midpoints.
+  const PT = [];
+  for (let r = 0; r < 3; r++) { const a = r, b = 6 - r; PT.push([a, a], [3, a], [b, a], [b, 3], [b, b], [3, b], [a, b], [a, 3]); }
+  const NEI = Array.from({ length: 24 }, () => []);
+  const link = (a, b) => { NEI[a].push(b); NEI[b].push(a); };
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) link(r * 8 + i, r * 8 + ((i + 1) % 8));
+  for (let i = 1; i < 8; i += 2) { link(i, 8 + i); link(8 + i, 16 + i); }
+  const MILLS = [];
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) MILLS.push([r * 8 + 2 * k, r * 8 + 2 * k + 1, r * 8 + ((2 * k + 2) % 8)]);
+  for (let i = 1; i < 8; i += 2) MILLS.push([i, 8 + i, 16 + i]);
+  const MILLS_AT = Array.from({ length: 24 }, (_, p) => MILLS.filter((m) => m.includes(p)));
+  const inMill = (b, p) => b[p] != null && MILLS_AT[p].some((m) => m.every((q) => b[q] === b[p]));
+  const formsMill = (b, p, s) => MILLS_AT[p].some((m) => m.every((q) => b[q] === s));
+  // Pieces that may be taken: any not in a mill, or any at all if every one is in a mill
+  const takeable = (b, opp) => {
+    const all = b.map((v, i) => (v === opp ? i : -1)).filter((i) => i >= 0);
+    const free = all.filter((i) => !inMill(b, i));
+    return free.length ? free : all;
+  };
+  const countOn = (b, s) => b.filter((v) => v === s).length;
+  const legalMoves = (b, s, fly) => {
+    const out = [];
+    b.forEach((v, from) => {
+      if (v !== s) return;
+      (fly ? b.map((_, i) => i) : NEI[from]).forEach((to) => { if (b[to] == null) out.push([from, to]); });
     });
-    broadcast();
-  }
-  function eAnswer(id, choice, qi) {
-    if (!E || E.phase !== "question" || qi !== E.qi || E.answers.has(id)) return;
-    if (!(choice >= 0 && choice <= 3)) return;
-    const p = E.players.find((x) => x.id === id);
-    if (!p || p.gone) return;
-    E.answers.set(id, { choice, time: (performance.now() - E.qStart) / 1000 });
-    broadcast();
-    eCheckAllIn();
-  }
-  function eCheckAllIn() {
-    if (E.phase === "question" && active().every((p) => E.answers.has(p.id))) eLater(eReveal, 500);
-  }
-  function eReveal() {
-    if (!E || E.phase !== "question") return;
-    eClear();
-    const q = E.qs[E.qi];
-    E.players.forEach((p) => {
-      const a = E.answers.get(p.id);
-      p.delta = a && a.choice === q.correct ? Math.round(500 + (500 * Math.max(0, LIMIT - a.time)) / LIMIT) : 0;
-      p.score += p.delta;
-    });
-    E.counts = [0, 0, 0, 0];
-    E.answers.forEach((a) => E.counts[a.choice]++);
-    E.phase = "reveal";
-    broadcast();
-    eLater(() => { E.phase = "scores"; broadcast(); }, 2600);
-  }
-  function eNext() {
-    if (E.phase !== "scores") return;
-    if (E.qi >= E.qs.length - 1) { E.phase = "winner"; broadcast(); }
-    else { E.qi++; eAsk(); }
-  }
-  function eDropGuest(id) {
-    if (!E) return;
-    if (net && net.conns) net.conns.delete(id);
-    const p = E.players.find((x) => x.id === id);
-    if (!p) return;
-    if (E.phase === "lobby") E.players = E.players.filter((x) => x !== p);
-    else p.gone = true;
-    broadcast();
-    eCheckAllIn();
+    return out;
+  };
+
+  // ---------- Nine Men's Morris engine (host only) ----------
+  function makeMill() {
+    const S = { game: "mill", level: "easy", botRm: null, code: "", phase: "lobby", players: [], board: Array(24).fill(null), left: [9, 9], turn: 0, removing: false, last: null, winner: null, reason: "", round: 0, log: [], seq: 0, colorIx: 0, botBusy: false };
+    const add = (p) => S.players.push({ color: COLORS[S.colorIx++ % COLORS.length], ...p });
+    const push = (m) => { S.log.push({ ...m, n: ++S.seq }); if (S.log.length > 80) S.log.shift(); };
+    const slotOf = (id) => S.players.findIndex((p) => p.id === id);
+    const nm = (s) => (S.players[s] ? S.players[s].name : "Someone");
+    const flying = (s) => S.left[s] === 0 && countOn(S.board, s) === 3;
+    const total = (s) => countOn(S.board, s) + S.left[s];
+
+    function win(s, reason) {
+      eClear();
+      S.phase = "over";
+      S.winner = S.players[s].id;
+      S.reason = reason;
+      S.removing = false;
+      push({ k: "sys", text: reason });
+      broadcast();
+    }
+    function start() {
+      if (S.players.length < 2 || !(S.phase === "lobby" || S.phase === "over")) return;
+      eClear();
+      S.round++;
+      S.board = Array(24).fill(null);
+      S.left = [9, 9];
+      S.removing = false; S.last = null; S.winner = null; S.reason = ""; S.botBusy = false;
+      S.turn = Math.random() < 0.5 ? 0 : 1;
+      S.log = [];
+      S.phase = "play";
+      push({ k: "sys", text: `Round ${S.round}. ${nm(S.turn)} places first.` });
+      broadcast();
+      botTurn();
+    }
+    function endTurn() {
+      S.turn = 1 - S.turn;
+      S.removing = false;
+      const t = S.turn;
+      if (S.left[t] === 0 && !flying(t) && legalMoves(S.board, t, false).length === 0) { win(1 - t, `${nm(t)} is blocked and can't move.`); return; }
+      broadcast();
+      botTurn();
+    }
+    function afterAction(s, to) {
+      if (formsMill(S.board, to, s) && takeable(S.board, 1 - s).length) {
+        S.removing = true;
+        push({ k: "sys", text: `${nm(s)} formed a mill and removes a piece.` });
+        broadcast();
+        botTurn();
+      } else endTurn();
+    }
+    function place(s, p) {
+      if (S.phase !== "play" || S.turn !== s || S.removing || S.left[s] <= 0 || !(p >= 0 && p < 24) || S.board[p] != null) return;
+      S.board[p] = s; S.left[s]--; S.last = { to: p };
+      afterAction(s, p);
+    }
+    function move(s, from, to) {
+      if (S.phase !== "play" || S.turn !== s || S.removing || S.left[s] > 0) return;
+      if (!(from >= 0 && from < 24 && to >= 0 && to < 24) || S.board[from] !== s || S.board[to] != null) return;
+      if (!flying(s) && !NEI[from].includes(to)) return;
+      S.board[from] = null; S.board[to] = s; S.last = { from, to };
+      afterAction(s, to);
+    }
+    function remove(s, p) {
+      if (S.phase !== "play" || S.turn !== s || !S.removing) return;
+      const o = 1 - s;
+      if (!takeable(S.board, o).includes(p)) return;
+      S.board[p] = null;
+      S.removing = false;
+      S.last = { ...(S.last || {}), removed: p };
+      if (total(o) < 3) { win(s, `${nm(s)} reduced ${nm(o)} to two pieces.`); return; }
+      endTurn();
+    }
+    function chat(id, text) {
+      text = String(text || "").trim().slice(0, 200);
+      if (!text || S.phase === "lobby") return;
+      push({ k: "chat", from: id, text });
+      broadcast();
+    }
+
+    // Hard bot: negamax with alpha-beta over placing, sliding, flying and mill removals, deepening within a time limit
+    const tot = (b, left, s) => countOn(b, s) + left[s];
+    function successors(b, left, s) {
+      const out = [], o = 1 - s;
+      const emit = (nb, nl, act, to) => {
+        if (formsMill(nb, to, s)) {
+          const rms = takeable(nb, o);
+          if (rms.length) { rms.forEach((r) => { const n2 = nb.slice(); n2[r] = null; out.push({ b: n2, left: nl, act: { ...act, rm: r } }); }); return; }
+        }
+        out.push({ b: nb, left: nl, act });
+      };
+      if (left[s] > 0) {
+        for (let p = 0; p < 24; p++) { if (b[p] != null) continue; const nb = b.slice(); nb[p] = s; const nl = left.slice(); nl[s]--; emit(nb, nl, { p }, p); }
+      } else {
+        legalMoves(b, s, countOn(b, s) === 3).forEach(([from, to]) => { const nb = b.slice(); nb[from] = null; nb[to] = s; emit(nb, left, { from, to }, to); });
+      }
+      return out.sort((x, y) => (y.act.rm != null) - (x.act.rm != null));
+    }
+    function evaluate(b, left, s) {
+      const o = 1 - s;
+      let sc = 100 * (tot(b, left, s) - tot(b, left, o));
+      for (let p = 0; p < 24; p++) { if (b[p] == null) continue; sc += (b[p] === s ? 3 : -3) * NEI[p].filter((q) => b[q] == null).length; }
+      MILLS.forEach((m) => {
+        const mine = m.filter((q) => b[q] === s).length, theirs = m.filter((q) => b[q] === o).length;
+        if (mine === 3) sc += 6; else if (theirs === 3) sc -= 6;
+        else if (mine === 2 && theirs === 0) sc += 12; else if (theirs === 2 && mine === 0) sc -= 14;
+      });
+      return sc;
+    }
+    function hardAct(s) {
+      const t0 = performance.now(), abort = {};
+      let nodes = 0;
+      const nega = (b, left, side, depth, alpha, beta) => {
+        if (tot(b, left, side) < 3) return -10000 - depth;
+        if (tot(b, left, 1 - side) < 3) return 10000 + depth;
+        if (depth === 0) return evaluate(b, left, side);
+        if ((++nodes & 511) === 0 && performance.now() - t0 > 350) throw abort;
+        const kids = successors(b, left, side);
+        if (!kids.length) return -10000 - depth;
+        let best = -Infinity;
+        for (const k of kids) {
+          const v = -nega(k.b, k.left, 1 - side, depth - 1, -beta, -alpha);
+          if (v > best) best = v;
+          if (best > alpha) alpha = best;
+          if (alpha >= beta) break;
+        }
+        return best;
+      };
+      const roots = successors(S.board, S.left, s);
+      if (!roots.length) return;
+      const shuffled = shuffle(roots).sort((x, y) => (y.act.rm != null) - (x.act.rm != null));
+      let chosen = shuffled[0];
+      for (let d = 1; d <= 4; d++) {
+        try {
+          let bestV = -Infinity, bestK = null, alpha = -Infinity;
+          for (const k of shuffled) {
+            const v = -nega(k.b, k.left, 1 - s, d - 1, -Infinity, -alpha);
+            if (v > bestV) { bestV = v; bestK = k; }
+            if (bestV > alpha) alpha = bestV;
+          }
+          chosen = bestK;
+          if (bestV > 9000) break;
+        } catch (e) { if (e !== abort) throw e; break; }
+      }
+      S.botRm = chosen.act.rm != null ? chosen.act.rm : null;
+      if (chosen.act.p != null) place(s, chosen.act.p); else move(s, chosen.act.from, chosen.act.to);
+    }
+
+    // Bot: grabs mills, blocks the human's mills, then prefers points with more freedom
+    function botTurn() {
+      if (S.phase !== "play" || !S.players[S.turn] || !S.players[S.turn].bot || S.botBusy) return;
+      S.botBusy = true;
+      eLater(() => { S.botBusy = false; botAct(); }, rand(800, 1400));
+    }
+    function botAct() {
+      if (S.phase !== "play" || !S.players[S.turn] || !S.players[S.turn].bot) return;
+      const s = S.turn, o = 1 - s, b = S.board;
+      const easy = S.level !== "hard";
+      if (!easy) {
+        if (S.removing) { const r = S.botRm; S.botRm = null; remove(s, r != null && takeable(b, o).includes(r) ? r : takeable(b, o)[0]); }
+        else hardAct(s);
+        return;
+      }
+      const free = (p) => NEI[p].filter((q) => b[q] == null).length;
+      if (S.removing) {
+        let best = null, bs = -Infinity;
+        takeable(b, o).forEach((i) => {
+          let sc = Math.random() * 20;
+          [].forEach((m) => {
+            const mine = m.filter((q) => b[q] === o).length, empty = m.filter((q) => b[q] == null).length;
+            if (mine === 2 && empty === 1) sc += 10; else if (mine === 1 && empty === 2) sc += 2;
+          });
+          if (sc > bs) { bs = sc; best = i; }
+        });
+        remove(s, best);
+        return;
+      }
+      const blocks = (p) => MILLS_AT[p].some((m) => m.filter((q) => q !== p).every((q) => b[q] === o));
+      if (S.left[s] > 0) {
+        let best = null, bs = -Infinity;
+        b.forEach((v, p) => {
+          if (v != null) return;
+          const tmp = b.slice(); tmp[p] = s;
+          let sc = Math.random() * 4 + free(p);
+          if (formsMill(tmp, p, s) && Math.random() > 0.3) sc += 100;
+          if (blocks(p) && Math.random() > 0.6) sc += 60;
+          MILLS_AT[p].forEach((m) => { if (m.filter((q) => q !== p && b[q] === s).length === 1 && m.filter((q) => b[q] == null).length === 2) sc += 6; });
+          if (sc > bs) { bs = sc; best = p; }
+        });
+        place(s, best);
+        return;
+      }
+      let best = null, bs = -Infinity;
+      legalMoves(b, s, flying(s)).forEach(([from, to]) => {
+        const tmp = b.slice(); tmp[from] = null; tmp[to] = s;
+        let sc = Math.random() * 4 + free(to);
+        if (formsMill(tmp, to, s) && Math.random() > 0.3) sc += 100;
+        if (blocks(to) && Math.random() > 0.6) sc += 50;
+        if (inMill(b, from)) sc += 5;
+        if (sc > bs) { bs = sc; best = [from, to]; }
+      });
+      if (best) move(s, best[0], best[1]);
+    }
+
+    return {
+      S,
+      addHost(id, name) { add({ id, name, host: true }); },
+      addBot() { if (S.phase === "lobby" && S.players.length < 2) { add({ id: "bot-mill", name: "Pip", bot: true }); broadcast(); } },
+      offlineSetup() { this.addBot(); },
+      joinReason(name) {
+        if (S.phase !== "lobby") return "This game has already started.";
+        if (S.players.length >= 2) return "Nine Men's Morris is for 2 players, and this room is full.";
+        if (S.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `Someone called ${name} is already in this room. Try another name.`;
+        return null;
+      },
+      join(id, name) { add({ id, name }); },
+      drop(id) {
+        const s = slotOf(id);
+        if (s < 0) return;
+        const p = S.players[s];
+        if (S.phase === "lobby") S.players.splice(s, 1);
+        else {
+          const stay = S.players[1 - s];
+          eClear();
+          S.players.splice(s, 1);
+          if (S.phase === "play" && stay) { S.phase = "over"; S.winner = stay.id; S.reason = `${p.name} left the game.`; S.removing = false; push({ k: "sys", text: S.reason }); }
+        }
+        broadcast();
+      },
+      handle(id, msg) {
+        const s = slotOf(id);
+        if (s < 0) return;
+        const isHost = !!S.players[s].host;
+        if (msg.t === "chat") chat(id, msg.text);
+        else if (msg.t === "place") place(s, Number(msg.idx));
+        else if (msg.t === "move") move(s, Number(msg.from), Number(msg.to));
+        else if (msg.t === "remove") remove(s, Number(msg.idx));
+        else if (msg.t === "resign") { if (S.phase === "play") win(1 - s, `${nm(s)} resigned.`); }
+        else if (!isHost) return;
+        else if (msg.t === "level") this.setLevel(msg.level);
+        else if (msg.t === "start") start();
+        else if (msg.t === "addBot") this.addBot();
+      },
+      setLevel(l) {
+        if (!["easy", "hard"].includes(l)) return;
+        S.level = l;
+        
+        broadcast();
+      },
+      snap() {
+        return {
+          t: "state", game: "mill", level: S.level, code: S.code, online: !!net, phase: S.phase, round: S.round,
+          players: S.players.map((p) => ({ id: p.id, name: p.name, color: p.color, host: !!p.host, bot: !!p.bot })),
+          board: S.board.slice(), left: S.left.slice(), turn: S.players[S.turn] ? S.players[S.turn].id : null, removing: S.removing, last: S.last,
+          winner: S.winner, reason: S.reason, log: S.log.slice(-60), seq: S.seq,
+        };
+      },
+    };
   }
 
   // ---------- Hosting ----------
-  function hostCreate(name, rounds, offline, topics) {
+  function hostCreate(game, name, opts, offline) {
     resetNet();
-    newEngine(rounds, topics);
     myId = "host";
-    const finish = (code, withBots) => {
-      E.code = code;
-      eAddPlayer({ id: myId, name, host: true });
-      if (withBots) { for (let i = 0; i < 3; i++) eAddBot(); }
+    E = game === "quiz" ? makeQuiz(opts.rounds, opts.topics) : game === "mill" ? makeMill() : makeFace();
+    const eng = E;
+    const finish = (code) => {
+      if (E !== eng) return;
+      E.S.code = code;
+      E.addHost(myId, name);
       broadcast();
+      if (offline) E.offlineSetup();
     };
-    if (offline) { finish(randCode(), true); return; }
-    if (!window.Peer) { showNetError(name, rounds, topics); return; }
+    if (offline) { finish(randCode()); return; }
+    if (!window.Peer) { showNetError(game, name, opts); return; }
 
+    showGame();
     stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Opening room</p><h2>Getting your room code…</h2><p class="sub">This takes a second or two.</p></div></div>`;
     let tries = 0;
     const attempt = () => {
       const code = randCode();
       let peer;
-      try { peer = new Peer(PREFIX + code, { debug: 0 }); } catch (e) { showNetError(name, rounds, topics); return; }
+      try { peer = new Peer(PREFIX + code, { debug: 0 }); } catch (e) { showNetError(game, name, opts); return; }
       let opened = false;
-      const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) {} showNetError(name, rounds, topics); } }, 10000);
+      const to = setTimeout(() => { if (!opened) { try { peer.destroy(); } catch (e) {} showNetError(game, name, opts); } }, 10000);
       peer.on("open", () => {
+        if (E !== eng) { try { peer.destroy(); } catch (e) {} return; }
         opened = true;
         clearTimeout(to);
         net = { role: "host", peer, conns: new Map() };
-        finish(code, false);
+        finish(code);
       });
       peer.on("connection", onGuestConn);
       peer.on("disconnected", () => { try { if (net && net.peer === peer) peer.reconnect(); } catch (e) {} });
       peer.on("error", (err) => {
-        if (opened) return; // connection-level errors after opening are handled per guest
+        if (opened) return;
         clearTimeout(to);
         try { peer.destroy(); } catch (e) {}
         if (err && err.type === "unavailable-id" && tries++ < 3) attempt();
-        else showNetError(name, rounds, topics);
+        else showNetError(game, name, opts);
       });
     };
     attempt();
@@ -815,24 +1460,22 @@
       if (!msg || typeof msg !== "object" || !E || !net) return;
       if (msg.t === "join") {
         const name = String(msg.name || "").trim().slice(0, 14);
-        let reason = null;
-        if (E.phase !== "lobby") reason = "This game has already started. Ask the host to add you before the next game.";
-        else if (E.players.length >= MAX_PLAYERS) reason = "This room is full (8 players).";
-        else if (!name) reason = "Add a name so friends know who's winning.";
-        else if (E.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) reason = `Someone called ${name} is already in this room. Try another name.`;
+        const reason = !name ? "Add a name so others know who you are." : E.joinReason(name);
         if (reason) { try { conn.send({ t: "reject", reason }); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
         net.conns.set(conn.peer, conn);
-        eAddPlayer({ id: conn.peer, name });
+        E.join(conn.peer, name);
         conn.send({ t: "welcome", id: conn.peer });
         broadcast();
-      } else if (msg.t === "answer") {
-        eAnswer(conn.peer, Number(msg.choice), Number(msg.qi));
       } else if (msg.t === "leave") {
-        eDropGuest(conn.peer);
+        net.conns.delete(conn.peer);
+        E.drop(conn.peer);
+      } else if (net.conns.has(conn.peer)) {
+        E.handle(conn.peer, msg);
       }
     });
-    conn.on("close", () => eDropGuest(conn.peer));
-    conn.on("error", () => eDropGuest(conn.peer));
+    const gone = () => { if (net && net.conns && net.conns.has(conn.peer)) { net.conns.delete(conn.peer); if (E) E.drop(conn.peer); } };
+    conn.on("close", gone);
+    conn.on("error", gone);
   }
 
   // ---------- Joining ----------
@@ -840,6 +1483,7 @@
     resetNet();
     const fmt = fmtCode(code);
     if (!window.Peer) { renderSetup("join", { code, name, err: "Online rooms couldn't load here. Open Brainrush from its GitHub Pages link to join friends." }); return; }
+    showGame();
     stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Joining</p><h2>Connecting to room ${fmt}…</h2><p class="sub">Hang on while we find your friends.</p></div></div>`;
 
     let peer;
@@ -880,7 +1524,7 @@
 
   function hostGone(msg) {
     resetNet();
-    showGame();
+    showGame(false);
     $("#barInfo").textContent = "Room closed";
     stage.innerHTML = `
       <div class="panel" style="text-align:center">
@@ -888,29 +1532,29 @@
         <h2>${esc(msg)}</h2>
         <p class="sub">Start your own room or join another one.</p>
         <div class="end-actions">
-          <button class="btn btn-primary" data-go="create">Create Room</button>
+          <button class="btn btn-primary" data-go="choose">Choose a game</button>
           <button class="btn btn-secondary" data-go="join">Join with code</button>
         </div>
       </div>`;
   }
 
-  function showNetError(name, rounds, topics) {
+  function showNetError(game, name, opts) {
     resetNet();
-    showGame();
+    showGame(false);
     $("#barInfo").textContent = "New room";
     stage.innerHTML = `
       <div class="panel">
         <p class="eyebrow">Couldn't open an online room</p>
         <h2>The room server isn't reachable from here</h2>
         <p class="sub">Online rooms connect through the free PeerJS server. Previews on claude.ai block that connection, so friends can only join once Brainrush is on GitHub Pages. Some school or office networks block it too.</p>
-        <p class="sub">You can still play right now against bots on this device.</p>
+        <p class="sub">You can still play right now against ${game === "quiz" ? "bots" : "a bot"} on this device.</p>
         <div class="end-actions" style="justify-content:flex-start">
-          <button class="btn btn-primary" id="offlineBtn">Play with bots</button>
+          <button class="btn btn-primary" id="offlineBtn">${game === "quiz" ? "Play with bots" : "Play vs bot"}</button>
           <button class="btn btn-secondary" id="retryBtn">Try again</button>
         </div>
       </div>`;
-    $("#offlineBtn").addEventListener("click", () => hostCreate(name, rounds, true, topics));
-    $("#retryBtn").addEventListener("click", () => hostCreate(name, rounds, false, topics));
+    $("#offlineBtn").addEventListener("click", () => hostCreate(game, name, opts, true));
+    $("#retryBtn").addEventListener("click", () => hostCreate(game, name, opts, false));
   }
 
   // ---------- Navigation ----------
@@ -921,7 +1565,9 @@
     try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     window.scrollTo(0, 0);
   }
-  function showGame() {
+  function showGame(wide) {
+    $(".play").classList.toggle("wide", !!wide);
+    $(".play").classList.remove("mid");
     if (!$("#gameView").hidden) return;
     $("#home").hidden = true; $("#gameView").hidden = false;
     window.scrollTo(0, 0);
@@ -935,29 +1581,62 @@
     e.preventDefault();
     const go = el.dataset.go;
     if (go === "home") showHome();
+    else if (go === "choose") renderChoose();
     else renderSetup(go);
   });
 
-  // Hero demo card
   document.querySelectorAll(".answer").forEach((btn) => btn.addEventListener("click", () => {
     document.querySelectorAll(".answer").forEach((b) => (b.style.opacity = b.textContent === "Lisbon" ? "1" : ".35"));
   }));
 
-  // ---------- Setup (create / join) ----------
+  // ---------- Game picker ----------
+  function renderChoose() {
+    resetNet();
+    uiClear();
+    showGame(false);
+    setNav("navCreate");
+    $(".play").classList.add("mid");
+    $("#barInfo").textContent = "Choose a game";
+    const people = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>';
+    const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const cards = [
+      ["create", "Quiz battle", "Everyone answers the same question at the same time. Right answers score points, and faster answers score more. Pick from 11 topics.", "2-8 players", icon('<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M12 5v13"/>')],
+      ["create-face", "Mystery Face", "Each of you hides a secret face. Ask yes/no questions in the chat to work out your opponent's face before they find yours.", "2 players", icon('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/>')],
+      ["create-mill", "Nine Men's Morris", "A classic board game. Place and slide pieces to line up three in a row, then remove your opponent's pieces.", "2 players", icon('<rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>')],
+    ];
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Create a room</p>
+        <h2>What do you want to play?</h2>
+        <p class="sub">Pick a game and you'll get a 6-digit code to share. Friends join with it from their own device. Every game has a bot, so you can also play alone.</p>
+        <div class="pick-grid">
+          ${cards.map(([go, t, d, n, ic]) => `<button class="pick" data-go="${go}">${ic}<h3>${t}</h3><p>${d}</p><div class="meta">${people}${n}</div></button>`).join("")}
+        </div>
+        <div class="have-code"><span>Already have a code?</span><button class="link-btn" data-go="join">Join with code</button></div>
+      </div>`;
+  }
+
+  // ---------- Setup screens ----------
   function renderSetup(mode, pre = {}) {
     if (!pre.err) resetNet();
     uiClear();
-    showGame();
-    setNav(mode === "create" ? "navCreate" : "navJoin");
-    $("#barInfo").textContent = mode === "create" ? "New room" : "Join a room";
+    showGame(false);
+    setNav(mode === "join" ? "navJoin" : "navCreate");
+    $("#barInfo").textContent = mode === "join" ? "Join a room" : "New room";
     let rounds = 5;
     let picked = new Set(TOPIC_NAMES);
     const nameVal = pre.name != null ? pre.name : savedName;
+    const heads = {
+      create: ["Quiz battle", "Set up your quiz battle", "You'll be the host. Friends join from their own phone with the code on the next screen."],
+      "create-face": ["Mystery Face", "Start a Mystery Face game", "A game for 2. You'll get a code to send to your opponent, or you can play against a bot."],
+      "create-mill": ["Nine Men's Morris", "Start a Nine Men's Morris game", "A game for 2. You'll get a code to send to your opponent, or you can play against a bot."],
+      join: ["Join with code", "Enter the room code", "Ask the host for the 6-digit code on their screen. It works for any Brainrush game."],
+    }[mode];
     stage.innerHTML = `
       <div class="panel">
-        <p class="eyebrow">${mode === "create" ? "Create a room" : "Join with code"}</p>
-        <h2>${mode === "create" ? "Set up your quiz battle" : "Enter the room code"}</h2>
-        <p class="sub">${mode === "create" ? "You'll be the host. Friends join from their own phone with the code on the next screen." : "Ask the host for the 6-digit code on their screen."}</p>
+        <p class="eyebrow">${heads[0]}</p>
+        <h2>${heads[1]}</h2>
+        <p class="sub">${heads[2]}</p>
         <form class="form" id="setupForm" novalidate>
           ${mode === "join" ? `
           <div class="field">
@@ -985,7 +1664,7 @@
             <p class="topic-note" id="topicNote"></p>
             <p class="err" id="topicErr"></p>
           </div>` : ""}
-          <div><button class="btn btn-primary" type="submit" id="setupSubmit">${mode === "create" ? "Create Room" : "Join Room"}</button></div>
+          <div><button class="btn btn-primary" type="submit" id="setupSubmit">${mode === "join" ? "Join Room" : "Create Room"}</button></div>
         </form>
       </div>`;
 
@@ -996,8 +1675,7 @@
     const topicChips = [...stage.querySelectorAll("[data-topic]")];
     const syncTopics = () => {
       topicChips.forEach((c) => c.setAttribute("aria-pressed", picked.has(c.dataset.topic)));
-      const all = picked.size === TOPIC_NAMES.length;
-      const btn = $("#allTopics"); if (btn) btn.textContent = all ? "Clear all" : "Select all";
+      const btn = $("#allTopics"); if (btn) btn.textContent = picked.size === TOPIC_NAMES.length ? "Clear all" : "Select all";
       const n = BANK.filter((q) => picked.has(q.c)).length;
       const note = $("#topicNote");
       if (note) note.textContent = picked.size ? `${picked.size} topic${picked.size === 1 ? "" : "s"} · ${n} questions to draw from` : "Pick at least one topic.";
@@ -1009,25 +1687,21 @@
       syncTopics();
     }));
     const allBtn = $("#allTopics");
-    if (allBtn) allBtn.addEventListener("click", () => {
-      picked = picked.size === TOPIC_NAMES.length ? new Set() : new Set(TOPIC_NAMES);
-      syncTopics();
-    });
+    if (allBtn) allBtn.addEventListener("click", () => { picked = picked.size === TOPIC_NAMES.length ? new Set() : new Set(TOPIC_NAMES); syncTopics(); });
     syncTopics();
     const codeInput = $("#codeInput");
     if (codeInput) codeInput.addEventListener("input", () => {
       const d = codeInput.value.replace(/\D/g, "").slice(0, 6);
       codeInput.value = d.length > 3 ? fmtCode(d) : d;
     });
-    const focusEl = codeInput && !pre.code ? codeInput : $("#nameInput");
-    focusEl.focus();
+    (codeInput && !pre.code ? codeInput : $("#nameInput")).focus();
 
     $("#setupForm").addEventListener("submit", (e) => {
       e.preventDefault();
       let ok = true;
       const name = $("#nameInput").value.trim();
       $("#nameErr").textContent = "";
-      if (!name) { $("#nameErr").textContent = "Add a name so friends know who's winning."; ok = false; }
+      if (!name) { $("#nameErr").textContent = "Add a name so others know who you are."; ok = false; }
       let code = "";
       if (mode === "join") {
         code = codeInput.value.replace(/\D/g, "");
@@ -1037,18 +1711,22 @@
       if (mode === "create" && !picked.size) { $("#topicErr").textContent = "Pick at least one topic."; ok = false; }
       if (!ok) return;
       saveName(name);
-      if (mode === "create") hostCreate(name, rounds, false, TOPIC_NAMES.filter((t) => picked.has(t)));
+      if (mode === "create") hostCreate("quiz", name, { rounds, topics: TOPIC_NAMES.filter((t) => picked.has(t)) }, false);
+      else if (mode === "create-face") hostCreate("face", name, {}, false);
+      else if (mode === "create-mill") hostCreate("mill", name, {}, false);
       else guestJoin(code, name);
     });
   }
 
-  // ---------- Rendering (host and guests share these) ----------
+  // ---------- Rendering ----------
   function render(s) {
-    const prev = view.s;
+    const prev = view.s && view.s.game === s.game ? view.s : null;
     view.s = s;
-    showGame();
     const live = s.players.filter((p) => !p.gone).length;
-    $("#barInfo").innerHTML = `${s.online ? '<span class="live-dot"></span>' : ""}Room ${fmtCode(s.code)} · ${live} player${live === 1 ? "" : "s"}${s.online ? "" : " · offline"}`;
+    $("#barInfo").innerHTML = `${s.online ? '<span class="live-dot"></span>' : ""}${s.game === "face" ? "Mystery Face · " : s.game === "mill" ? "Nine Men's Morris · " : ""}Room ${fmtCode(s.code)} · ${live} player${live === 1 ? "" : "s"}${s.online ? "" : " · offline"}`;
+    if (s.game === "face") return renderFace(s, prev);
+    if (s.game === "mill") return renderMill(s);
+    showGame(false);
     const samePhaseQ = prev && prev.qi === s.qi && (prev.phase === "question" || prev.phase === "reveal");
     switch (s.phase) {
       case "lobby": drawLobby(s); break;
@@ -1066,6 +1744,36 @@
     }
   }
 
+  function roomCodeBlock(s) {
+    return `
+      <div class="room-code">
+        <div><div class="label">Room code</div><div class="digits">${fmtCode(s.code)}</div></div>
+        ${s.online ? `<div class="copy-row">
+          <button class="link-btn" id="copyCode">Copy code</button>
+          ${canShareLink ? `<button class="link-btn" id="copyLink">Copy invite link</button>` : ""}
+        </div>` : ""}
+      </div>`;
+  }
+  function bindCopy(s) {
+    const copy = async (btn, text, done, label) => {
+      try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+      catch (err) { btn.textContent = text; }
+      uiLater(() => { if (btn.isConnected) btn.textContent = label; }, 1600);
+    };
+    const cc = $("#copyCode"); if (cc) cc.addEventListener("click", () => copy(cc, s.code, "Copied", "Copy code"));
+    const cl = $("#copyLink"); if (cl) cl.addEventListener("click", () => copy(cl, location.href.split("#")[0] + "#room-" + s.code, "Link copied", "Copy invite link"));
+  }
+
+  function levelRow(s) {
+    if (!s.players.some((p) => p.bot)) return "";
+    if (!amHost()) return `<p class="topics-line"><b>Bot difficulty:</b> ${s.level === "hard" ? "Hard" : "Easy"}</p>`;
+    return `<div class="level-row"><span>Bot difficulty</span><div class="chips" role="group" aria-label="Bot difficulty">${["easy", "hard"].map((l) => `<button type="button" class="chip" data-level="${l}" aria-pressed="${s.level === l}">${l === "easy" ? "Easy" : "Hard"}</button>`).join("")}</div></div>`;
+  }
+  function bindLevel() {
+    stage.querySelectorAll("[data-level]").forEach((b) => b.addEventListener("click", () => send({ t: "level", level: b.dataset.level })));
+  }
+
+  // ----- Quiz screens -----
   function drawLobby(s) {
     uiClear();
     const isHost = amHost();
@@ -1076,51 +1784,41 @@
         <div style="min-width:0;flex:1"><div class="name">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div><small>${p.host ? "HOST" : p.bot ? "BOT" : "READY"}</small></div>
         ${isHost && p.bot ? `<button class="x" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}
       </div>`).join("");
-    const empty = Array.from({ length: Math.max(0, Math.min(2, MAX_PLAYERS - n)) }, () => `<div class="seat empty">Waiting…</div>`).join("");
+    const empty = Array.from({ length: Math.max(0, Math.min(2, 8 - n)) }, () => `<div class="seat empty">Waiting…</div>`).join("");
     const status = s.online
       ? (isHost ? "Room is live. Friends join from their own phone or computer." : `Waiting for ${esc(hostP ? hostP.name : "the host")} to start`)
       : "Offline room. Only bots can join on this device.";
     stage.innerHTML = `
       <div class="panel">
-        <p class="eyebrow">Lobby</p>
+        <p class="eyebrow">Quiz battle · Lobby</p>
         <h2>${isHost ? (s.online ? "Share this code with your friends" : "Practice against bots") : "You're in. Hang tight."}</h2>
-        <div class="room-code">
-          <div><div class="label">Room code</div><div class="digits">${fmtCode(s.code)}</div></div>
-          ${s.online ? `<div class="copy-row">
-            <button class="link-btn" id="copyCode">Copy code</button>
-            ${canShareLink ? `<button class="link-btn" id="copyLink">Copy invite link</button>` : ""}
-          </div>` : ""}
-        </div>
-        <p class="topics-line"><b>Topics:</b> ${s.topics.length === TOPIC_NAMES.length ? "All topics" : s.topics.map(esc).join(", ")} · ${s.rounds} questions</p>
-        <div class="lobby-head">Players <span>${n}/${MAX_PLAYERS}</span></div>
+        ${roomCodeBlock(s)}
+        <p class="topics-line"><b>Topics:</b> ${topicLabel(s.topics)} · ${s.rounds} questions</p>
+        <div class="lobby-head">Players <span>${n}/8</span></div>
         <div class="roster">${seats}${empty}</div>
+        ${levelRow(s)}
         <div class="lobby-foot">
           <div class="waiting"><span class="dot"></span>${status}</div>
           ${isHost ? `<div class="copy-row">
-            <button class="btn btn-secondary btn-sm" id="addBot" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Add bot</button>
+            <button class="btn btn-secondary btn-sm" id="addBot" ${n >= 8 ? "disabled" : ""}>+ Add bot</button>
             <button class="btn btn-primary" id="startBtn" ${n < 2 ? "disabled" : ""}>
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start game</button>
           </div>` : ""}
         </div>
         ${isHost && n < 2 ? `<p class="sub" style="font-size:1rem">You need at least 2 players to start. Wait for a friend or add a bot.</p>` : ""}
       </div>`;
-    const copy = async (btn, text, done) => {
-      try { await navigator.clipboard.writeText(text); btn.textContent = done; }
-      catch (err) { btn.textContent = text; }
-      uiLater(() => { if (btn.isConnected) btn.textContent = btn.id === "copyLink" ? "Copy invite link" : "Copy code"; }, 1600);
-    };
-    const cc = $("#copyCode"); if (cc) cc.addEventListener("click", () => copy(cc, s.code, "Copied"));
-    const cl = $("#copyLink"); if (cl) cl.addEventListener("click", () => copy(cl, location.href.split("#")[0] + "#room-" + s.code, "Link copied"));
+    bindCopy(s);
+    bindLevel();
     if (isHost) {
-      $("#addBot").addEventListener("click", eAddBot);
-      $("#startBtn").addEventListener("click", eStart);
-      stage.querySelectorAll("[data-kick]").forEach((b) => b.addEventListener("click", () => eRemoveBot(b.dataset.kick)));
+      $("#addBot").addEventListener("click", () => send({ t: "addBot" }));
+      $("#startBtn").addEventListener("click", () => send({ t: "start" }));
+      stage.querySelectorAll("[data-kick]").forEach((b) => b.addEventListener("click", () => send({ t: "kick", id: b.dataset.kick })));
     }
   }
 
   function drawCountdown(s) {
     uiClear();
-    stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Get ready · ${s.total} questions</p><p class="sub">${s.topics.length === TOPIC_NAMES.length ? "All topics" : s.topics.map(esc).join(", ")}</p><div class="n">${s.n}</div></div></div>`;
+    stage.innerHTML = `<div class="panel countdown"><div><p class="eyebrow">Get ready · ${s.total} questions</p><p class="sub">${topicLabel(s.topics)}</p><div class="n">${s.n}</div></div></div>`;
   }
 
   function drawQuestion(s) {
@@ -1154,8 +1852,7 @@
       const i = +b.dataset.i;
       view.myChoice = i;
       lockUI(i);
-      if (amHost()) eAnswer(myId, i, s.qi);
-      else if (net && net.conn) { try { net.conn.send({ t: "answer", choice: i, qi: s.qi }); } catch (e) {} }
+      send({ t: "answer", choice: i, qi: s.qi });
     }));
 
     const clock = $("#clock"), fill = $("#trackFill");
@@ -1223,7 +1920,7 @@
       </div>`;
     requestAnimationFrame(() => stage.querySelectorAll(".bar i").forEach((b) => (b.style.width = b.dataset.w + "%")));
     const nb = $("#nextBtn");
-    if (nb) { nb.addEventListener("click", eNext); nb.focus(); }
+    if (nb) { nb.addEventListener("click", () => send({ t: "next" })); nb.focus(); }
   }
 
   function drawWinner(s) {
@@ -1249,6 +1946,7 @@
               <div class="block">${place[i]}</div>
             </div>` : "<div></div>").join("")}
         </div>
+        ${isHost ? levelRow(s) : ""}
         <div class="end-actions">
           ${isHost ? `<button class="btn btn-primary" id="againBtn">Play again</button><button class="btn btn-secondary" data-go="home">End room</button>`
             : `<button class="btn btn-secondary" data-go="home">Leave room</button>`}
@@ -1256,7 +1954,460 @@
         ${isHost ? "" : `<p class="sub" style="font-size:1rem">Stay here if the host starts a rematch.</p>`}
       </div>`;
     const ab = $("#againBtn");
-    if (ab) ab.addEventListener("click", eStart);
+    if (ab) ab.addEventListener("click", () => send({ t: "start" }));
+    bindLevel();
+  }
+
+  // ----- Mystery Face screens -----
+  function renderFace(s, prev) {
+    if (s.phase === "lobby") { showGame(false); view.faceRound = null; drawFaceLobby(s); return; }
+    showGame(true);
+    if (view.faceRound !== s.round || !$("#faces")) drawFaceGame(s);
+    updateFace(s);
+  }
+
+  function drawFaceLobby(s) {
+    uiClear();
+    const isHost = amHost();
+    const n = s.players.length;
+    const hostP = s.players.find((p) => p.host);
+    const seats = s.players.map((p) => `
+      <div class="seat">${avatar(p)}<div style="min-width:0;flex:1"><div class="name">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div><small>${p.host ? "HOST" : p.bot ? "BOT" : "READY"}</small></div></div>`).join("");
+    const empty = n < 2 ? `<div class="seat empty">Waiting for opponent…</div>` : "";
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Mystery Face · Lobby</p>
+        <h2>${isHost ? (n < 2 ? (s.online ? "Send this code to your opponent" : "Play against a bot") : "Ready when you are") : "You're in. Hang tight."}</h2>
+        ${roomCodeBlock(s)}
+        <div class="rules">
+          <b>How to play</b>
+          <ol>
+            <li>You each get a secret face from the same 24 characters.</li>
+            <li>Take turns asking yes/no questions in the chat, like “Does your person wear glasses?” A message ending in ? counts as your question. Anything else is just chat.</li>
+            <li>Tap faces on your board to flip down the ones you've ruled out.</li>
+            <li>On your turn you can guess instead of asking. Guess right to win. A wrong guess loses.</li>
+          </ol>
+        </div>
+        <div class="lobby-head">Players <span>${n}/2</span></div>
+        <div class="roster">${seats}${empty}</div>
+        ${levelRow(s)}
+        <div class="lobby-foot">
+          <div class="waiting"><span class="dot"></span>${isHost ? (n < 2 ? "Waiting for your opponent to join" : "Both players are in") : `Waiting for ${esc(hostP ? hostP.name : "the host")} to start`}</div>
+          ${isHost ? `<div class="copy-row">
+            ${n < 2 ? `<button class="btn btn-secondary btn-sm" id="addBot">Play vs bot</button>` : ""}
+            <button class="btn btn-primary" id="startBtn" ${n < 2 ? "disabled" : ""}>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start game</button>
+          </div>` : ""}
+        </div>
+      </div>`;
+    bindCopy(s);
+    bindLevel();
+    if (isHost) {
+      const ab = $("#addBot"); if (ab) ab.addEventListener("click", () => send({ t: "addBot" }));
+      $("#startBtn").addEventListener("click", () => send({ t: "start" }));
+    }
+  }
+
+  function drawFaceGame(s) {
+    uiClear();
+    view.faceRound = s.round;
+    view.flipped = new Set();
+    view.guessMode = false;
+    view.pendingGuess = null;
+    view.logSeq = -1;
+    const mine = s.mySecret;
+    stage.innerHTML = `
+      <div class="face-game">
+        <div class="fg-board">
+          <div class="fg-bar">
+            <span class="turn-pill" id="fgTurn"></span>
+            <button class="link-btn" id="guessBtn">Make a guess</button>
+          </div>
+          <p class="fg-hint" id="fgHint">Tap a face to flip it down once you've ruled it out.</p>
+          <div class="faces" id="faces">
+            ${FACES.map((f, i) => `<button class="face" data-f="${i}" aria-pressed="false"><span class="face-pic">${faceSVG(i)}</span><span class="face-name">${esc(f.name)}</span></button>`).join("")}
+          </div>
+          <div class="confirm" id="confirmBar" hidden>
+            <span>Guess <b id="cName"></b>? A wrong guess loses the round.</span>
+            <div class="copy-row"><button class="btn btn-primary btn-sm" id="cYes">Guess</button><button class="btn btn-secondary btn-sm" id="cNo">Cancel</button></div>
+          </div>
+        </div>
+        <aside class="fg-side">
+          <div class="secret">
+            <div class="secret-pic">${mine != null ? faceSVG(mine) : ""}</div>
+            <div style="min-width:0"><small>Your secret face</small><b>${mine != null ? esc(FACES[mine].name) : "?"}</b><p>Your opponent is trying to guess this. Answer their questions honestly.</p></div>
+          </div>
+          <div class="over" id="overBox" hidden></div>
+          <div class="chat">
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <div class="answer-bar" id="answerBar" hidden>
+              <span>Answer the question:</span>
+              <div class="copy-row">
+                <button class="ans-btn yes" data-ans="yes">Yes</button>
+                <button class="ans-btn no" data-ans="no">No</button>
+                <button class="ans-btn unsure" data-ans="unsure">Not sure</button>
+              </div>
+            </div>
+            <form class="chat-form" id="chatForm">
+              <label for="chatInput" class="sr-only">Message</label>
+              <input id="chatInput" maxlength="200" autocomplete="off" placeholder="Send a message…">
+              <button class="btn btn-primary btn-sm" type="submit">Send</button>
+            </form>
+          </div>
+        </aside>
+      </div>`;
+
+    const faces = [...stage.querySelectorAll(".face")];
+    faces.forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.f;
+      if (view.guessMode) {
+        view.pendingGuess = i;
+        $("#cName").textContent = FACES[i].name;
+        $("#confirmBar").hidden = false;
+        faces.forEach((x) => x.classList.toggle("target", x === b));
+        return;
+      }
+      if (view.flipped.has(i)) view.flipped.delete(i); else view.flipped.add(i);
+      b.classList.toggle("down", view.flipped.has(i));
+      b.setAttribute("aria-pressed", view.flipped.has(i));
+    }));
+    const endGuess = () => {
+      view.guessMode = false; view.pendingGuess = null;
+      $("#confirmBar").hidden = true;
+      faces.forEach((x) => x.classList.remove("target"));
+      $("#faces").classList.remove("guessing");
+      $("#fgHint").textContent = "Tap a face to flip it down once you've ruled it out.";
+      $("#guessBtn").textContent = "Make a guess";
+    };
+    $("#guessBtn").addEventListener("click", () => {
+      if (view.guessMode) { endGuess(); return; }
+      view.guessMode = true;
+      $("#faces").classList.add("guessing");
+      $("#fgHint").textContent = "Tap the face you think your opponent has.";
+      $("#guessBtn").textContent = "Cancel guess";
+    });
+    $("#cNo").addEventListener("click", endGuess);
+    $("#cYes").addEventListener("click", () => {
+      if (view.pendingGuess == null) return;
+      send({ t: "guess", idx: view.pendingGuess });
+      endGuess();
+    });
+    stage.querySelectorAll("[data-ans]").forEach((b) => b.addEventListener("click", () => send({ t: "answer", val: b.dataset.ans })));
+    $("#chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = $("#chatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      send({ t: "chat", text });
+      inp.value = "";
+    });
+  }
+
+  function updateFace(s) {
+    const opp = s.players.find((p) => p.id !== myId);
+    const oppName = opp ? esc(opp.name) : "Your opponent";
+    const myTurn = s.phase === "ask" && s.turn === myId;
+    const over = s.phase === "over" || s.phase === "lobby-after";
+    const toAnswer = s.phase === "answer" && s.pending && s.pending.from !== myId;
+    let turn;
+    if (over) turn = s.winner === myId ? "You win!" : "You lose";
+    else if (myTurn) turn = "Your turn: ask a yes/no question or make a guess";
+    else if (s.phase === "ask") turn = `${oppName}'s turn to ask`;
+    else if (toAnswer) turn = `Answer ${oppName}'s question`;
+    else turn = `Waiting for ${oppName} to answer`;
+    const pill = $("#fgTurn");
+    pill.textContent = turn;
+    pill.className = "turn-pill " + (over ? (s.winner === myId ? "win" : "lose") : myTurn || toAnswer ? "go" : "wait");
+
+    const gb = $("#guessBtn");
+    gb.disabled = !myTurn;
+    if (!myTurn && view.guessMode) gb.click();
+    $("#answerBar").hidden = !toAnswer;
+    const inp = $("#chatInput");
+    inp.placeholder = myTurn ? "Ask a yes/no question ending in ?" : "Send a message…";
+    inp.disabled = over && !opp;
+
+    if (view.logSeq !== s.seq) {
+      view.logSeq = s.seq;
+      const log = $("#chatLog");
+      log.innerHTML = s.log.map((m) => {
+        if (m.k === "sys") return `<div class="msg sys">${esc(m.text)}</div>`;
+        const mine = m.from === myId;
+        const who = mine ? "You" : esc((s.players.find((p) => p.id === m.from) || { name: "Opponent" }).name);
+        const label = { q: "asked", a: "answered", guess: "guessed", chat: "" }[m.k];
+        const body = m.k === "a" ? `<span class="ans ${m.ans}">${esc(m.text)}</span>` : esc(m.text);
+        return `<div class="msg ${mine ? "me" : "them"} k-${m.k}"><small>${who}${label ? " " + label : ""}</small><div class="bubble">${body}</div></div>`;
+      }).join("") || `<div class="msg sys">No messages yet.</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    const box = $("#overBox");
+    box.hidden = !over;
+    if (over) {
+      const isHost = amHost();
+      const oppSecret = s.reveal && opp ? s.reveal[opp.id] : null;
+      box.innerHTML = `
+        <h3>${s.winner === myId ? "You win!" : "You lose"}</h3>
+        <p>${esc(s.reason)}</p>
+        ${oppSecret != null ? `<div class="reveal-row"><div class="mini">${faceSVG(oppSecret)}</div><span>${oppName} had <b>${esc(FACES[oppSecret].name)}</b></span></div>` : ""}
+        ${isHost ? levelRow(s) : ""}
+        <div class="copy-row">
+          ${isHost ? (opp ? `<button class="btn btn-primary btn-sm" id="againBtn">Play again</button>` : "") + `<button class="btn btn-secondary btn-sm" data-go="home">End room</button>`
+            : `<button class="btn btn-secondary btn-sm" data-go="home">Leave room</button><span class="waiting" style="font-size:.95rem">Stay for a rematch</span>`}
+        </div>`;
+      const ab = $("#againBtn"); if (ab) ab.addEventListener("click", () => send({ t: "start" }));
+      bindLevel();
+      $("#confirmBar").hidden = true;
+    }
+  }
+
+  // ----- Nine Men's Morris screens -----
+  function renderMill(s) {
+    if (s.phase === "lobby") { showGame(false); view.millRound = null; drawMillLobby(s); return; }
+    showGame(true);
+    if (view.millRound !== s.round || !$("#millSvg")) drawMillGame(s);
+    updateMill(s);
+  }
+
+  function drawMillLobby(s) {
+    uiClear();
+    const isHost = amHost();
+    const n = s.players.length;
+    const hostP = s.players.find((p) => p.host);
+    const seats = s.players.map((p) => `
+      <div class="seat">${avatar(p)}<div style="min-width:0;flex:1"><div class="name">${esc(p.name)}${p.id === myId ? " (you)" : ""}</div><small>${p.host ? "HOST" : p.bot ? "BOT" : "READY"}</small></div></div>`).join("");
+    const empty = n < 2 ? `<div class="seat empty">Waiting for opponent…</div>` : "";
+    stage.innerHTML = `
+      <div class="panel">
+        <p class="eyebrow">Nine Men's Morris · Lobby</p>
+        <h2>${isHost ? (n < 2 ? (s.online ? "Send this code to your opponent" : "Play against a bot") : "Ready when you are") : "You're in. Hang tight."}</h2>
+        ${roomCodeBlock(s)}
+        <div class="rules">
+          <b>How to play</b>
+          <ol>
+            <li>Each player has 9 pieces. Take turns placing them on the 24 points.</li>
+            <li>Line up 3 of your pieces in a row to make a mill. Then remove one of your opponent's pieces. Pieces in a mill are safe unless every piece is in a mill.</li>
+            <li>Once all pieces are placed, slide one piece per turn along a line to an empty neighbouring point.</li>
+            <li>With only 3 pieces left you can fly to any empty point. Reduce your opponent to 2 pieces, or leave them with no move, to win.</li>
+          </ol>
+        </div>
+        <div class="lobby-head">Players <span>${n}/2</span></div>
+        <div class="roster">${seats}${empty}</div>
+        ${levelRow(s)}
+        <div class="lobby-foot">
+          <div class="waiting"><span class="dot"></span>${isHost ? (n < 2 ? "Waiting for your opponent to join" : "Both players are in") : `Waiting for ${esc(hostP ? hostP.name : "the host")} to start`}</div>
+          ${isHost ? `<div class="copy-row">
+            ${n < 2 ? `<button class="btn btn-secondary btn-sm" id="addBot">Play vs bot</button>` : ""}
+            <button class="btn btn-primary" id="startBtn" ${n < 2 ? "disabled" : ""}>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start game</button>
+          </div>` : ""}
+        </div>
+      </div>`;
+    bindCopy(s);
+    bindLevel();
+    if (isHost) {
+      const ab = $("#addBot"); if (ab) ab.addEventListener("click", () => send({ t: "addBot" }));
+      $("#startBtn").addEventListener("click", () => send({ t: "start" }));
+    }
+  }
+
+  function drawMillGame(s) {
+    uiClear();
+    view.millRound = s.round;
+    view.sel = null;
+    view.logSeq = -1;
+    view.resignArm = false;
+    view.prevBoard = null;
+    view.prevRemoving = false;
+    stage.innerHTML = `
+      <div class="face-game mill-game">
+        <div class="fg-board">
+          <div class="fg-bar">
+            <span class="turn-pill" id="mTurn"></span>
+            <button class="link-btn" id="resignBtn">Resign</button>
+          </div>
+          <p class="fg-hint" id="mHint"></p>
+          <div class="mill-board"><svg id="millSvg" viewBox="0 0 350 350" role="group" aria-label="Game board"></svg></div>
+          <div class="mcounts" id="mCounts"></div>
+        </div>
+        <aside class="fg-side">
+          <div class="over" id="mOver" hidden></div>
+          <div class="chat">
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <form class="chat-form" id="chatForm">
+              <label for="chatInput" class="sr-only">Message</label>
+              <input id="chatInput" maxlength="200" autocomplete="off" placeholder="Send a message…">
+              <button class="btn btn-primary btn-sm" type="submit">Send</button>
+            </form>
+          </div>
+        </aside>
+      </div>`;
+
+    const svg = $("#millSvg");
+    const act = (g) => {
+      const p = +g.dataset.p, st = view.s;
+      if (!st || st.phase !== "play" || st.turn !== myId) return;
+      const me = st.players.findIndex((x) => x.id === myId);
+      if (me < 0) return;
+      const b = st.board, o = 1 - me;
+      if (st.removing) { if (b[p] === o && takeable(b, o).includes(p)) send({ t: "remove", idx: p }); return; }
+      if (st.left[me] > 0) { if (b[p] == null) send({ t: "place", idx: p }); return; }
+      if (b[p] === me) { view.sel = view.sel === p ? null : p; updateMill(st); return; }
+      if (view.sel != null && b[p] == null) {
+        if (countOn(b, me) === 3 || NEI[view.sel].includes(p)) { const from = view.sel; view.sel = null; send({ t: "move", from, to: p }); }
+      }
+    };
+    svg.addEventListener("click", (e) => { const g = e.target.closest("[data-p]"); if (g) act(g); });
+    svg.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const g = e.target.closest("[data-p]"); if (g) { e.preventDefault(); act(g); }
+    });
+
+    $("#resignBtn").addEventListener("click", () => {
+      const btn = $("#resignBtn");
+      if (view.resignArm) { view.resignArm = false; send({ t: "resign" }); return; }
+      view.resignArm = true;
+      btn.textContent = "Tap again to resign";
+      uiLater(() => { view.resignArm = false; if (btn.isConnected) btn.textContent = "Resign"; }, 3000);
+    });
+    $("#chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = $("#chatInput"), text = inp.value.trim();
+      if (!text) return;
+      send({ t: "chat", text });
+      inp.value = "";
+    });
+  }
+
+  function millSVG(s, me, targets, takeSet, canAct) {
+    const X = (p) => PT[p][0] * 50 + 25, Y = (p) => PT[p][1] * 50 + 25;
+    const b = s.board;
+    let out = "";
+    for (let r = 0; r < 3; r++) out += `<rect class="ml" x="${r * 50 + 25}" y="${r * 50 + 25}" width="${(6 - 2 * r) * 50}" height="${(6 - 2 * r) * 50}"/>`;
+    out += `<path class="ml" d="M175 25V125M175 225V325M25 175H125M225 175H325"/>`;
+    for (let p = 0; p < 24; p++) {
+      const v = b[p];
+      const actionable = canAct && ((takeSet && takeSet.has(p)) || targets.has(p) || (!s.removing && v === s.mySlot && s.left[s.mySlot] === 0) || (!s.removing && v == null && s.left[s.mySlot] > 0));
+      const who = v == null ? "empty point" : `${s.players[v] ? s.players[v].name : "player"}'s piece`;
+      out += `<g data-p="${p}" class="${actionable ? "act" : ""}" ${actionable ? 'tabindex="0" role="button"' : ""} aria-label="Point ${p + 1}, ${who}">`;
+      out += `<circle cx="${X(p)}" cy="${Y(p)}" r="23" fill="transparent"/>`;
+      if (v == null) out += `<circle class="mdot" cx="${X(p)}" cy="${Y(p)}" r="5"/>`;
+      if (targets.has(p)) out += `<circle class="mt" cx="${X(p)}" cy="${Y(p)}" r="15"/>`;
+      if (v != null) out += `<g class="pwrap" data-w="${p}"><circle class="pc${v}" cx="${X(p)}" cy="${Y(p)}" r="16"/>${inMill(b, p) ? `<circle class="mmill" cx="${X(p)}" cy="${Y(p)}" r="7"/>` : ""}</g>`;
+      if (s.last && (s.last.to === p || s.last.from === p)) out += `<circle class="mlast" cx="${X(p)}" cy="${Y(p)}" r="21"/>`;
+      if (view.sel === p) out += `<circle class="msel" cx="${X(p)}" cy="${Y(p)}" r="21"/>`;
+      if (takeSet && takeSet.has(p)) out += `<circle class="mrm" cx="${X(p)}" cy="${Y(p)}" r="22"/>`;
+      out += `</g>`;
+    }
+    return out;
+  }
+
+  // Slide moved pieces, pop in new ones, shrink captured ones and pulse a freshly formed mill
+  function animateMill(s) {
+    const svg = $("#millSvg"), prev = view.prevBoard, cur = s.board, prevRemoving = view.prevRemoving;
+    view.prevBoard = cur.slice();
+    view.prevRemoving = s.removing;
+    if (!prev || !svg.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const X = (p) => PT[p][0] * 50 + 25, Y = (p) => PT[p][1] * 50 + 25;
+    const wrap = (p) => svg.querySelector(`.pwrap[data-w="${p}"]`);
+    const last = s.last || {};
+    let slid = false;
+    for (let p = 0; p < 24; p++) {
+      if (cur[p] != null && prev[p] == null) {
+        const w = wrap(p);
+        if (!w) continue;
+        const from = last.to === p && last.from != null && prev[last.from] === cur[p] && cur[last.from] == null ? last.from : null;
+        if (from != null) {
+          slid = true;
+          const clone = w.cloneNode(true);
+          clone.style.pointerEvents = "none";
+          w.style.visibility = "hidden";
+          svg.appendChild(clone);
+          const a = clone.animate([{ transform: `translate(${X(from) - X(p)}px, ${Y(from) - Y(p)}px)` }, { transform: "translate(0px, 0px)" }], { duration: 380, easing: "ease-in-out" });
+          const done = () => { clone.remove(); w.style.visibility = ""; };
+          a.onfinish = done; a.oncancel = done;
+        } else {
+          w.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.25)", opacity: 1, offset: 0.65 }, { transform: "scale(1)", opacity: 1 }], { duration: 320, easing: "ease-out" });
+        }
+      } else if (prev[p] != null && cur[p] == null && !(last.from === p && last.to != null && cur[last.to] === prev[p])) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "pwrap");
+        g.style.pointerEvents = "none";
+        g.innerHTML = `<circle class="pc${prev[p]}" cx="${X(p)}" cy="${Y(p)}" r="16"/>`;
+        svg.appendChild(g);
+        const a = g.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.3)", opacity: 0.9, offset: 0.3 }, { transform: "scale(.1)", opacity: 0 }], { duration: 480, easing: "ease-in" });
+        a.onfinish = a.oncancel = () => g.remove();
+      }
+    }
+    if (s.removing && !prevRemoving && last.to != null) {
+      const line = MILLS_AT[last.to].find((m) => m.every((q) => cur[q] === cur[last.to]));
+      if (line) line.forEach((q) => { const w = wrap(q); if (w) w.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 520, delay: slid ? 380 : 300, easing: "ease-in-out" }); });
+    }
+  }
+
+  function updateMill(s) {
+    const me = s.players.findIndex((p) => p.id === myId);
+    const opp = s.players[1 - me];
+    const oppName = opp ? esc(opp.name) : "Your opponent";
+    const play = s.phase === "play";
+    const over = s.phase === "over";
+    const myTurn = play && s.turn === myId;
+    const ms = { ...s, mySlot: me };
+    const fly = me >= 0 && s.left[me] === 0 && countOn(s.board, me) === 3;
+
+    if (!(myTurn && !s.removing && s.left[me] === 0 && s.board[view.sel] === me)) view.sel = null;
+    let targets = new Set();
+    if (myTurn && !s.removing && view.sel != null) targets = new Set((fly ? s.board.map((_, i) => i) : NEI[view.sel]).filter((i) => s.board[i] == null));
+    const takeSet = myTurn && s.removing ? new Set(takeable(s.board, 1 - me)) : null;
+    $("#millSvg").innerHTML = millSVG(ms, me, targets, takeSet, myTurn);
+    animateMill(s);
+
+    let turn, hint;
+    if (over) { turn = s.winner === myId ? "You win!" : "You lose"; hint = "Game over."; }
+    else if (myTurn && s.removing) { turn = "Mill! Remove a piece"; hint = "Tap one of the highlighted pieces to remove it."; }
+    else if (myTurn && s.left[me] > 0) { turn = "Your turn: place a piece"; hint = `Tap an empty point. You have ${s.left[me]} piece${s.left[me] === 1 ? "" : "s"} left to place.`; }
+    else if (myTurn && fly) { turn = "Your turn: fly a piece"; hint = view.sel == null ? "You have 3 pieces, so you can fly. Tap a piece, then any empty point." : "Tap any empty point to fly there."; }
+    else if (myTurn) { turn = "Your turn: move a piece"; hint = view.sel == null ? "Tap one of your pieces, then a connected empty point." : "Tap a highlighted point to move there."; }
+    else if (s.removing) { turn = `${oppName} formed a mill`; hint = `${oppName} is choosing a piece to remove.`; }
+    else { turn = `${oppName}'s turn`; hint = "Waiting for your opponent. You can chat meanwhile."; }
+    const pill = $("#mTurn");
+    pill.textContent = turn;
+    pill.className = "turn-pill " + (over ? (s.winner === myId ? "win" : "lose") : myTurn ? "go" : "wait");
+    $("#mHint").textContent = hint;
+    $("#resignBtn").hidden = !play;
+
+    $("#mCounts").innerHTML = s.players.map((p, i) => {
+      const on = countOn(s.board, i);
+      return `<div class="mc ${play && s.turn === p.id ? "turn" : ""}"><span class="dotp pc${i}"></span><div style="min-width:0"><b>${esc(p.name)}${p.id === myId ? " (you)" : ""}</b><small>${s.left[i]} to place · ${on} on board</small></div></div>`;
+    }).join("");
+
+    if (view.logSeq !== s.seq) {
+      view.logSeq = s.seq;
+      const log = $("#chatLog");
+      log.innerHTML = s.log.map((m) => {
+        if (m.k === "sys") return `<div class="msg sys">${esc(m.text)}</div>`;
+        const mine = m.from === myId;
+        const who = mine ? "You" : esc((s.players.find((p) => p.id === m.from) || { name: "Opponent" }).name);
+        return `<div class="msg ${mine ? "me" : "them"}"><small>${who}</small><div class="bubble">${esc(m.text)}</div></div>`;
+      }).join("") || `<div class="msg sys">No messages yet. Say hi!</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    const box = $("#mOver");
+    box.hidden = !over;
+    if (over) {
+      const isHost = amHost();
+      box.innerHTML = `
+        <h3>${s.winner === myId ? "You win!" : "You lose"}</h3>
+        <p>${esc(s.reason)}</p>
+        ${isHost ? levelRow(s) : ""}
+        <div class="copy-row">
+          ${isHost ? (opp ? `<button class="btn btn-primary btn-sm" id="againBtn">Play again</button>` : "") + `<button class="btn btn-secondary btn-sm" data-go="home">End room</button>`
+            : `<button class="btn btn-secondary btn-sm" data-go="home">Leave room</button>${opp ? `<span class="waiting" style="font-size:.95rem">Stay for a rematch</span>` : ""}`}
+        </div>`;
+      const ab = $("#againBtn"); if (ab) ab.addEventListener("click", () => send({ t: "start" }));
+      bindLevel();
+    }
   }
 
   // ---------- Invite links: #room-482913 opens the join form ----------
